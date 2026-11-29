@@ -5,17 +5,13 @@
 
 import {
   ArrowRight01Icon,
-  Bookmark01Icon,
-  Briefcase01Icon,
   Calendar03Icon,
-  DashboardSquare01Icon,
   GridViewIcon,
-  QrCodeIcon,
-  UserIcon,
 } from "@hugeicons/core-free-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { accentButtonClass, secondaryButtonClass } from "../../components/form-styles";
+import { HomeShortcuts } from "../../components/home-shortcuts";
 import { pageClassName } from "../../components/page-layout";
 import { accentRibbonBaseClassName, portalMutedPanelClassName, PortalIcon } from "../../components/portal-ui";
 import { ReservationAgendaCard } from "../../components/reservation-agenda";
@@ -24,42 +20,6 @@ import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2
 import { loadMyHome } from "../../server/activities/portal";
 
 export const metadata = { title: "Inicio" };
-
-const studentLinks = [
-  {
-    href: "/qr-card",
-    label: "Tarjeta QR",
-    description: "Para validar tu asistencia",
-    icon: QrCodeIcon,
-  },
-  {
-    href: "/opportunities",
-    label: "Oportunidades",
-    description: "Prácticas e investigación",
-    icon: Briefcase01Icon,
-  },
-  {
-    href: "/bookmarks",
-    label: "Mis marcadores",
-    description: "Oportunidades guardadas",
-    icon: Bookmark01Icon,
-  },
-  {
-    href: "/profile",
-    label: "Mi perfil",
-    description: "Datos y preferencias",
-    icon: UserIcon,
-    highlighted: true,
-  },
-];
-
-const adminLink = {
-  href: "/admin",
-  label: "Panel de gestión",
-  description: "Herramientas de administración",
-  icon: DashboardSquare01Icon,
-  highlighted: true,
-};
 
 const sectionHeadingClass = "flex items-center gap-3 border-b border-brand-line pb-2.5 text-[clamp(1.05rem,2.2vw,1.5rem)]";
 
@@ -78,7 +38,6 @@ const heroImageClass = [
  */
 export default async function HomePage() {
   const { user, upcoming } = await loadMyHome();
-  const links = user.capabilities.length > 0 ? [...studentLinks, adminLink] : studentLinks;
   const agendaLink = (
     <Link href="/my-activities" className={secondaryButtonClass}>
       <PortalIcon icon={ArrowRight01Icon} size={16} />
@@ -108,7 +67,7 @@ export default async function HomePage() {
           <p className="max-w-[46ch] text-[1.04rem]">
             Consulta tus próximos talleres y encuentra tu siguiente oportunidad.
           </p>
-          <Link href="/activities" className={accentButtonClass + " hover:text-brand-ink focus-visible:outline-brand-accent"}>
+          <Link href="/activities" className={accentButtonClass + " transition-all duration-200 ease-astra hover:text-brand-ink motion-safe:hover:-translate-y-0.5 focus-visible:outline-brand-accent"}>
             <PortalIcon icon={Calendar03Icon} size={16} />
             Explorar actividades
           </Link>
@@ -129,7 +88,7 @@ export default async function HomePage() {
         <section aria-labelledby="home-agenda-heading" className="grid min-w-0 gap-4">
           <h2 id="home-agenda-heading" className={sectionHeadingClass}>
             <PortalIcon icon={Calendar03Icon} size={23} className="text-brand-primary" />
-            <TextSpanWrapper2 as="span" className="min-w-0">
+            <TextSpanWrapper2 as="span" animateOnViewport className="min-w-0">
               Próximas actividades
             </TextSpanWrapper2>
           </h2>
@@ -145,30 +104,11 @@ export default async function HomePage() {
         <nav aria-labelledby="home-shortcuts-heading" className="grid min-w-0 gap-4">
           <h2 id="home-shortcuts-heading" className={sectionHeadingClass}>
             <PortalIcon icon={GridViewIcon} size={23} className="text-brand-primary" />
-            <TextSpanWrapper2 as="span" className="min-w-0">
+            <TextSpanWrapper2 as="span" animateOnViewport className="min-w-0">
               Accesos directos
             </TextSpanWrapper2>
           </h2>
-          <ul className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 sm:gap-3">
-            {links.map(({ href, label, description, icon, highlighted }) => (
-              <li key={href} className="min-w-0">
-                <Link
-                  href={href}
-                  className={
-                    "grid h-full min-h-[5.2rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-sm border border-brand-line border-s-4 border-s-brand-primary p-3.5 text-brand-ink no-underline transition-colors hover:border-brand-primary hover:bg-brand-panel sm:p-4 " +
-                    (highlighted ? "bg-brand-soft/30" : "bg-brand-surface")
-                  }
-                >
-                  <PortalIcon icon={icon} className="text-brand-primary" />
-                  <span className="grid gap-0.5">
-                    <strong className="underline underline-offset-4">{label}</strong>
-                    <span className="text-[0.92rem]">{description}</span>
-                  </span>
-                  <PortalIcon icon={ArrowRight01Icon} className="text-brand-primary" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <HomeShortcuts showAdmin={user.capabilities.length > 0} />
         </nav>
       </div>
     </main>

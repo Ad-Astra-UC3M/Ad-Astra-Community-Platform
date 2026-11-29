@@ -151,3 +151,15 @@
     transform: translateX(-50%);
   }
 }
+
+@keyframes astra-qr-scan {
+  0%,
+  100% {
+    transform: translateY(-2.4rem);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateY(2.4rem);
+    opacity: 0.7;
+  }
+}
