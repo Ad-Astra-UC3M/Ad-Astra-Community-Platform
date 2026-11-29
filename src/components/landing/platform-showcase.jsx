@@ -8,8 +8,9 @@
 
 import { AnimateIcon } from "@animate-ui/react/icons";
 import { Bookmark01Icon, Calendar03Icon, CheckmarkCircle02Icon, Location01Icon, Shield01Icon } from "@hugeicons/core-free-icons";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { useState } from "react";
+import AnimatedWordmark from "../../institutional/components/brand/AnimatedWordmark";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
 import { Calendar } from "../animate-ui/icons/hugeicons/calendar";
 import { QrCode } from "../animate-ui/icons/hugeicons/qr-code";
@@ -74,7 +75,13 @@ const sampleOpportunities = [
     kind: "Prácticas · Colaboración externa",
     title: "Sistemas de guiado, navegación y control",
     entity: "Entidad colaboradora del sector aeroespacial",
-    detail: "Convocatoria canalizada por el equipo de Ad Astra para estudiantes con interés en GNC y simulación.",
+    detail: (
+      <>
+        Convocatoria canalizada por el equipo de{" "}
+        <AnimatedWordmark inline ariaLabel="Ad Astra" className="mx-0.5 h-[0.76em] align-[-0.05em]" />{" "}
+        para estudiantes con interés en GNC y simulación.
+      </>
+    ),
   },
 ];
 
@@ -239,7 +246,10 @@ function QrPassPreview() {
           className="relative grid w-full max-w-sm overflow-hidden rounded-xl border-2 border-brand-ink bg-brand-ink p-5 text-brand-surface shadow-md"
         >
           <div className="flex items-center justify-between gap-2 border-b border-brand-surface/20 pb-3">
-            <span className="font-display text-xs tracking-wide uppercase">Comunidad Ad Astra</span>
+            <span className="inline-flex items-center gap-1.5 font-display text-xs tracking-wide uppercase">
+              <span>Comunidad</span>
+              <AnimatedWordmark inline ariaLabel="Ad Astra" className="h-[0.95em] text-brand-surface" />
+            </span>
             <span className="rounded-full bg-brand-accent px-2.5 py-0.5 font-sans text-xs font-bold text-brand-ink">
               HS256 · v1
             </span>
@@ -315,7 +325,10 @@ function OpportunitiesPreview() {
         <p className="font-serif text-sm font-bold tracking-wide text-brand-primary uppercase">
           Oportunidades filtradas sin ruido
         </p>
-        <h3 className="text-2xl text-brand-ink">Prácticas, becas y líneas de I+D curadas desde Ad Astra</h3>
+        <h3 className="text-2xl text-brand-ink">
+          Prácticas, becas y líneas de I+D curadas desde{" "}
+          <AnimatedWordmark inline ariaLabel="Ad Astra" className="ms-1 h-[0.76em] align-[-0.05em]" />
+        </h3>
         <p className="max-w-[68ch] text-[1.02rem] leading-relaxed text-brand-ink/90">
           Nuestro equipo revisa y publica las convocatorias de empresas colaboradoras y grupos universitarios que
           encajan con estudiantes UC3M. Guarda tus favoritas para retomarlas con calma.
@@ -477,7 +490,8 @@ export function PlatformShowcase() {
   }
 
   return (
-    <section aria-labelledby="showcase-heading" className="grid min-w-0 gap-5">
+    <MotionConfig reducedMotion="user">
+      <section aria-labelledby="showcase-heading" className="grid min-w-0 gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-line pb-4">
         <div className="grid gap-2">
           <span className={accentRibbonBaseClassName + " px-3 py-1 text-[0.72rem]"}>
@@ -557,7 +571,7 @@ export function PlatformShowcase() {
         </div>
 
         <div className="mt-4 rounded-lg border border-brand-line bg-brand-surface/85 p-4 sm:p-6">
-          <AnimatePresence mode="wait">
+          <AnimatePresence initial={false} mode="wait">
             <motion.div
               key={activeTabId}
               id={`showcase-panel-${activeTabId}`}
@@ -576,6 +590,7 @@ export function PlatformShowcase() {
           </AnimatePresence>
         </div>
       </div>
-    </section>
+      </section>
+    </MotionConfig>
   );
 }

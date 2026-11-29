@@ -42,8 +42,8 @@ export function CommunityLanding() {
       <div className="grid min-w-0 gap-5">
         <section className="grid overflow-hidden rounded-lg bg-brand-ink text-brand-surface md:grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)]">
           <div className="grid min-w-0 content-center gap-5 p-6 sm:p-8 lg:p-12 [&_h1]:text-2xl sm:[&_h1]:text-[2rem] xl:[&_h1]:text-[2.65rem] [&_h1]:text-brand-surface [&_:focus-visible]:outline-brand-accent">
-            <span className={accentRibbonBaseClassName + " px-3 py-1 text-[0.7rem]"}>
-              Plataforma universitaria · Gestionada por Ad Astra
+            <span className={accentRibbonBaseClassName + " px-3.5 py-1 text-[0.7rem]"}>
+              Plataforma <AnimatedWordmark inline ariaLabel="Ad Astra" className="mx-0.5 h-[0.92em] align-[-0.08em]" /> UC3M
             </span>
             <h1>
               <TextSpanWrapper2 as="span" animateOnLoad className="block">
@@ -132,17 +132,19 @@ export function CommunityLanding() {
             <path d="M98 44v10M93 49h10" stroke="#ffdb5a" strokeWidth="1.3" strokeLinecap="round" />
           </svg>
           <div className="relative z-10 grid max-w-[42rem] gap-4">
-            <span className={accentRibbonBaseClassName + " px-3 py-1 text-[0.7rem]"}>
-              Únete con @alumnos.uc3m.es o @uc3m.es
+            <span className={accentRibbonBaseClassName + " px-3.5 py-1 text-[0.7rem]"}>
+              Correo @uc3m.es
             </span>
-            <TextSpanWrapper2
-              id="closing-cta-heading"
-              as="h2"
-              animateOnViewport
-              className="text-2xl text-brand-surface sm:text-[2rem]"
-            >
-              Tu paso por la UC3M en órbita con Ad Astra
-            </TextSpanWrapper2>
+            <h2 id="closing-cta-heading" className="text-2xl text-brand-surface sm:text-[2rem]">
+              <TextSpanWrapper2 as="span" animateOnViewport>
+                Tu paso por la UC3M en órbita con
+              </TextSpanWrapper2>{" "}
+              <AnimatedWordmark
+                ariaLabel="Ad Astra"
+                inline
+                className="ms-1 h-[0.92em] align-[-0.06em] text-brand-surface"
+              />
+            </h2>
             <p className="max-w-[54ch] text-[1.05rem] leading-relaxed text-brand-soft">
               Activa tu cuenta en menos de un minuto, obtén tu tarjeta QR para los encuentros del campus y
               mantén tus oportunidades aeroespaciales ordenadas en un solo lugar.

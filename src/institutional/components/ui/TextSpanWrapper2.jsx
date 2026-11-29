@@ -74,18 +74,39 @@ export default function TextSpanWrapper2({
     const node = headingRef.current;
     if (!node) return undefined;
 
+    const revealIfReached = () => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 120) {
+        setHasRevealed(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (revealIfReached()) return undefined;
+
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+        if (entries.some((entry) => entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 120)) {
           setHasRevealed(true);
-          observer.disconnect();
+          cleanup();
         }
       },
-      { threshold: 0.2, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0.01, rootMargin: "0px 0px 120px 0px" },
     );
 
+    const onScroll = () => {
+      if (revealIfReached()) cleanup();
+    };
+
+    const cleanup = () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+
     observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return cleanup;
   }, [animateOnLoad, hasRevealed, shouldAnimateEntrance]);
 
   const text = flattenText(children);
