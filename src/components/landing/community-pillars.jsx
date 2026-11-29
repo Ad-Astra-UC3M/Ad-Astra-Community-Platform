@@ -66,7 +66,7 @@ export function CommunityPillars() {
             <div className="relative aspect-[16/9] overflow-hidden bg-brand-ink">
               <img
                 src="/brand/events-presentacion.webp"
-                alt="Presentación de Ad Astra UC3M ante estudiantes en un auditorio universitario"
+                alt="Presentación de Ad Astra UC3M ante estudiantes en un aula universitaria"
                 loading="lazy"
                 className="size-full object-cover transition-transform duration-500 ease-astra motion-safe:group-hover:scale-[1.03]"
               />
@@ -145,10 +145,10 @@ export function CommunityPillars() {
                 privado y tú decides si autorizas compartir tus datos con entidades colaboradoras.
               </p>
             </div>
-            <div className="relative min-h-48 overflow-hidden bg-brand-ink sm:min-h-full">
+            <div className="relative aspect-[16/10] overflow-hidden bg-brand-ink sm:aspect-auto sm:min-h-full">
               <img
                 src="/brand/team-sunset.webp"
-                alt="Equipo de Ad Astra UC3M junto a la rampa de lanzamiento al atardecer"
+                alt="Integrantes de Ad Astra UC3M posando al atardecer"
                 loading="lazy"
                 className="size-full object-cover transition-transform duration-500 ease-astra motion-safe:group-hover:scale-[1.03]"
               />

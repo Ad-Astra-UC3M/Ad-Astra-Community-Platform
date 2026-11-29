@@ -61,10 +61,6 @@ export default async function CardPage({ searchParams }) {
               <span aria-hidden="true" className="pointer-events-none absolute top-1.5 right-1.5 size-4 border-t-[3px] border-e-[3px] border-brand-accent motion-safe:animate-pulse print:hidden" />
               <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 left-1.5 size-4 border-b-[3px] border-s-[3px] border-brand-accent motion-safe:animate-pulse print:hidden" />
               <span aria-hidden="true" className="pointer-events-none absolute right-1.5 bottom-1.5 size-4 border-e-[3px] border-b-[3px] border-brand-accent motion-safe:animate-pulse print:hidden" />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-4 top-1/2 h-[2px] -translate-y-1/2 bg-brand-primary/20 motion-safe:animate-[astra-qr-scan_3.6s_ease-in-out_infinite] motion-reduce:hidden print:hidden"
-              />
               <img
                 src={image}
                 width="300"

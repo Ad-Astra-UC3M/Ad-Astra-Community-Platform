@@ -12,6 +12,8 @@ test("PlatformShowcase expone 4 pestañas accesibles del recorrido interactivo y
   assert.match(html, /role="tab"[^>]*>.*Prácticas e I\+D/s);
   assert.match(html, /role="tab"[^>]*>.*Perfil y talento/s);
   assert.match(html, /role="tabpanel"/);
-  assert.match(html, /Integración CubeSat/);
+  assert.match(html, /aria-pressed="true"[^>]*>.*Integración CubeSat/s);
+  assert.match(html, /18\/24 plazas \(75%\)/);
+  assert.match(html, /11 plazas/);
   assert.doesNotMatch(html, /demo|ficticios|de prueba|Entrar como estudiante/i);
 });

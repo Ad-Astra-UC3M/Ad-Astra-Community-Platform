@@ -7,6 +7,7 @@
 
 import { MotionConfig, motion } from "motion/react";
 import Link from "next/link";
+import AnimatedWordmark from "../../institutional/components/brand/AnimatedWordmark";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
 import FaceMarquee from "../avatar/FaceMarquee";
 import { secondaryButtonClass } from "../form-styles";
@@ -122,8 +123,9 @@ export function OrbitalSteps() {
             </Link>
           </div>
           <p className="max-w-[64ch] text-[1.02rem] leading-relaxed text-brand-ink/90">
-            Sube una imagen privada desde tu perfil o diseña tu propio avatar ilustrado con el estudio de
-            identidad integrado para presentarte ante el equipo y las empresas colaboradoras.
+            Sube una imagen privada desde tu perfil o diseña tu propio avatar ilustrado con Avatar Studio de{" "}
+            <AnimatedWordmark inline ariaLabel="Ad Astra" className="mx-0.5 h-[0.76em] align-[-0.05em]" />{" "}
+            para presentarte ante el equipo y las empresas colaboradoras.
           </p>
           <FaceMarquee />
         </section>

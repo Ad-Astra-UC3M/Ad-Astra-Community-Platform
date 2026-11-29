@@ -57,7 +57,7 @@ const sampleShifts = [
     id: "avionics-afternoon",
     title: "Aviónica y telemetría · Turno tarde",
     slot: "16:30 – 18:30 · Laboratorio de sistemas embebidos",
-    reserved: 15,
+    reserved: 9,
     capacity: 20,
   },
 ];
@@ -107,15 +107,14 @@ function WorkshopsPreview() {
           Publicamos sesiones prácticas, visitas técnicas y charlas con aforo definido por turno para evitar
           solapes en laboratorio y confirmar tu plaza al instante.
         </p>
-        <div className="grid gap-2.5 pt-1" role="radiogroup" aria-label="Turnos ilustrativos de taller">
+        <div className="grid gap-2.5 pt-1" role="group" aria-label="Turnos ilustrativos de taller">
           {sampleShifts.map((shift) => {
             const active = shift.id === selectedShift.id;
             return (
               <button
                 key={shift.id}
                 type="button"
-                role="radio"
-                aria-checked={active}
+                aria-pressed={active}
                 onClick={() => setSelectedShiftId(shift.id)}
                 className={
                   "flex w-full cursor-pointer items-start justify-between gap-3 rounded-lg border p-3.5 text-left transition-all duration-200 ease-astra " +
@@ -360,7 +359,7 @@ function OpportunitiesPreview() {
                   onClick={() => toggleBookmark(opportunity.id)}
                   aria-pressed={isSaved}
                   className={
-                    "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-[4px] border px-3 py-1.5 font-sans text-xs font-bold transition-colors " +
+                    "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[4px] border px-3 py-1.5 font-sans text-xs font-bold transition-colors " +
                     (isSaved
                       ? "border-brand-primary bg-brand-primary text-brand-surface"
                       : "border-brand-primary bg-brand-surface text-brand-primary hover:bg-brand-panel")
@@ -449,7 +448,7 @@ function ProfilePreview() {
           >
             <span
               className={
-                "inline-block size-5 rounded-full bg-brand-surface shadow-xs transition-transform duration-200 " +
+                "inline-block size-5 rounded-full bg-brand-surface shadow-xs transition-transform duration-200 motion-reduce:transition-none " +
                 (shareEnabled ? "translate-x-6" : "translate-x-1")
               }
             />

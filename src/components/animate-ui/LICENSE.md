@@ -1,6 +1,6 @@
 # Licencias de los iconos animados
 
-Los componentes `.tsx` de `icons/hugeicons/` se copiaron del registro de [Animate UI](https://animate-ui.com/docs/icons/hugeicons) y se usan solo como parte de esta aplicación. Su licencia se reproduce íntegra a continuación. `icons/hugeicons/qr-code.jsx` es propio: usa las primitivas de `@animate-ui/react` y el dibujo `QrCodeIcon` de `@hugeicons/core-free-icons` (MIT, © 2025 Hugeicons).
+Los componentes `.tsx` de `icons/hugeicons/` se copiaron del registro de [Animate UI](https://animate-ui.com/docs/icons/hugeicons) y se usan solo como parte de esta aplicación. Su licencia se reproduce íntegra a continuación. `icons/hugeicons/qr-code.jsx`, `icons/hugeicons/bookmark-01.jsx` y `icons/hugeicons/dashboard-square-01.jsx` son propios: usan las primitivas de `@animate-ui/react` y los dibujos de `@hugeicons/core-free-icons` (MIT, © 2025 Hugeicons).
 
 Si el repositorio se hiciera público, la cláusula Commons Clause podría considerar redistribución la copia literal de los componentes: conviene revisarlo antes de cambiar su visibilidad.
 
@@ -34,7 +34,7 @@ SOFTWARE.
 
 ---
 
-# Hugeicons (dibujo de `icons/hugeicons/qr-code.jsx`)
+# Hugeicons (dibujos de `qr-code.jsx`, `bookmark-01.jsx` y `dashboard-square-01.jsx`)
 
 MIT License
 

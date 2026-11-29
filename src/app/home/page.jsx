@@ -88,7 +88,7 @@ export default async function HomePage() {
         <section aria-labelledby="home-agenda-heading" className="grid min-w-0 gap-4">
           <h2 id="home-agenda-heading" className={sectionHeadingClass}>
             <PortalIcon icon={Calendar03Icon} size={23} className="text-brand-primary" />
-            <TextSpanWrapper2 as="span" animateOnViewport className="min-w-0">
+            <TextSpanWrapper2 as="span" className="min-w-0">
               Próximas actividades
             </TextSpanWrapper2>
           </h2>
@@ -104,7 +104,7 @@ export default async function HomePage() {
         <nav aria-labelledby="home-shortcuts-heading" className="grid min-w-0 gap-4">
           <h2 id="home-shortcuts-heading" className={sectionHeadingClass}>
             <PortalIcon icon={GridViewIcon} size={23} className="text-brand-primary" />
-            <TextSpanWrapper2 as="span" animateOnViewport className="min-w-0">
+            <TextSpanWrapper2 as="span" className="min-w-0">
               Accesos directos
             </TextSpanWrapper2>
           </h2>
