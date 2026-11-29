@@ -48,3 +48,18 @@ test("TextSpanWrapper2 contrae por defecto los espacios entre palabras para que 
   assert.doesNotMatch(collapsed, /whitespace-pre-wrap/);
   assert.match(collapsed, /aria-label="Tu cara\.  Tu universo\."/);
 });
+
+test("TextSpanWrapper2 soporta animateOnViewport para revelar titulares al entrar en pantalla", () => {
+  const html = renderToStaticMarkup(
+    <TextSpanWrapper2 as="h2" animateOnViewport className="text-2xl">
+      Todo en un mismo espacio
+    </TextSpanWrapper2>,
+  );
+  assert.match(html, /^<h2\b/);
+  assert.match(html, /class="[^"]*\btext-2xl\b/);
+  assert.match(html, /aria-label="Todo en un mismo espacio"/);
+  assert.match(html, /<span class="sr-only[^"]*">Todo en un mismo espacio<\/span>/);
+  assert.match(html, /motion-safe:translate-y-full/);
+  assert.match(html, /motion-reduce:translate-y-0/);
+  assert.match(html, /print:translate-y-0/);
+});

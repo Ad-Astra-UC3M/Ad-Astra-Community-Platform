@@ -5,7 +5,7 @@
  * Acepta tamaños de texto personalizados por el llamador mediante `className` y conserva lectura accesible.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Convierte nodos de texto simples, numéricos o arrays anidados de React en una sola cadena plana sin comas.
@@ -34,6 +34,7 @@ export function flattenText(node) {
  * @param props.children Contenido textual o interpolado que se anima letra a letra.
  * @param props.as Etiqueta raíz a renderizar (`h1`, `h2`, `span`, etc.).
  * @param props.animateOnLoad Anima la entrada hacia arriba al montarse en el navegador.
+ * @param props.animateOnViewport Anima la entrada hacia arriba la primera vez que entra en el área visible.
  * @param props.collapseWhitespace Usa espacios que el navegador contrae al ajustar las líneas (por defecto), para
  *   que ninguna línea empiece por un espacio; `false` conserva los espacios tal cual.
  * @param props.className Clases Tailwind de tamaño, color o trazado que sobreescriben la base.
@@ -45,22 +46,47 @@ export default function TextSpanWrapper2({
   children,
   as: Heading = "h1",
   animateOnLoad = false,
+  animateOnViewport = false,
   collapseWhitespace = true,
   className = "",
   classname = "",
   ...headingProps
 }) {
-  const [hasRevealed, setHasRevealed] = useState(!animateOnLoad);
+  const headingRef = useRef(null);
+  const shouldAnimateEntrance = animateOnLoad || animateOnViewport;
+  const [hasRevealed, setHasRevealed] = useState(!shouldAnimateEntrance);
 
   useEffect(() => {
-    if (!animateOnLoad) return undefined;
+    if (!shouldAnimateEntrance || hasRevealed) return undefined;
 
-    const frameId = window.requestAnimationFrame(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
       setHasRevealed(true);
-    });
+      return undefined;
+    }
 
-    return () => window.cancelAnimationFrame(frameId);
-  }, [animateOnLoad]);
+    if (animateOnLoad || !("IntersectionObserver" in window)) {
+      const frameId = window.requestAnimationFrame(() => {
+        setHasRevealed(true);
+      });
+      return () => window.cancelAnimationFrame(frameId);
+    }
+
+    const node = headingRef.current;
+    if (!node) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHasRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2, rootMargin: "0px 0px -8% 0px" },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [animateOnLoad, hasRevealed, shouldAnimateEntrance]);
 
   const text = flattenText(children);
   const segmenter =
@@ -102,14 +128,14 @@ export default function TextSpanWrapper2({
     "block h-full overflow-clip transition-transform duration-300 ease-astra motion-reduce:transition-none";
 
   const revealClasses =
-    animateOnLoad && !hasRevealed ? "motion-safe:translate-y-full" : "translate-y-0";
+    shouldAnimateEntrance && !hasRevealed ? "motion-safe:translate-y-full" : "translate-y-0";
 
   const resolvedClassName = className || classname;
   const headingClasses =
     `group leading-[1.18] sm:leading-[1.14] md:leading-[1.12] ${resolvedClassName}`.trim();
 
   return (
-    <Heading {...headingProps} aria-label={text} className={headingClasses}>
+    <Heading ref={headingRef} {...headingProps} aria-label={text} className={headingClasses}>
       <span className="sr-only select-none">{text}</span>
       <span aria-hidden="true" className="inline">
         {textGroups.map((group) => {
