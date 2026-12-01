@@ -33,7 +33,9 @@ export function flattenText(node) {
  * @param props Propiedades de presentación del texto animado.
  * @param props.children Contenido textual o interpolado que se anima letra a letra.
  * @param props.as Etiqueta raíz a renderizar (`h1`, `h2`, `span`, etc.).
- * @param props.animateOnLoad Anima la entrada hacia arriba al montarse en el navegador.
+ * @param props.animateOnLoad Anima la entrada hacia arriba desde el primer pintado con una animación CSS
+ *   (`astra-letter-up`, relleno `backwards`): no depende de la hidratación ni deja letras ocultas sin JavaScript.
+ * @param props.loadDelay Retardo base en segundos de la entrada con `animateOnLoad`, para coreografías.
  * @param props.animateOnViewport Anima la entrada hacia arriba la primera vez que entra en el área visible.
  * @param props.collapseWhitespace Usa espacios que el navegador contrae al ajustar las líneas (por defecto), para
  *   que ninguna línea empiece por un espacio; `false` conserva los espacios tal cual.
@@ -47,13 +49,15 @@ export default function TextSpanWrapper2({
   as: Heading = "h1",
   animateOnLoad = false,
   animateOnViewport = false,
+  loadDelay = 0,
   collapseWhitespace = true,
   className = "",
   classname = "",
   ...headingProps
 }) {
   const headingRef = useRef(null);
-  const shouldAnimateEntrance = animateOnLoad || animateOnViewport;
+  // La entrada al cargar es CSS pura; solo la revelación en viewport necesita estado e IntersectionObserver.
+  const shouldAnimateEntrance = animateOnViewport && !animateOnLoad;
   const [hasRevealed, setHasRevealed] = useState(!shouldAnimateEntrance);
 
   useEffect(() => {
@@ -64,7 +68,7 @@ export default function TextSpanWrapper2({
       return undefined;
     }
 
-    if (animateOnLoad || !("IntersectionObserver" in window)) {
+    if (!("IntersectionObserver" in window)) {
       const frameId = window.requestAnimationFrame(() => {
         setHasRevealed(true);
       });
@@ -107,7 +111,7 @@ export default function TextSpanWrapper2({
     observer.observe(node);
     window.addEventListener("scroll", onScroll, { passive: true });
     return cleanup;
-  }, [animateOnLoad, hasRevealed, shouldAnimateEntrance]);
+  }, [hasRevealed, shouldAnimateEntrance]);
 
   const text = flattenText(children);
   const segmenter =
@@ -149,7 +153,11 @@ export default function TextSpanWrapper2({
     "block h-full overflow-clip transition-transform duration-300 ease-astra motion-reduce:transition-none";
 
   const revealClasses =
-    shouldAnimateEntrance && !hasRevealed ? "motion-safe:translate-y-full" : "translate-y-0";
+    shouldAnimateEntrance && !hasRevealed
+      ? "motion-safe:translate-y-full"
+      : animateOnLoad
+        ? "translate-y-0 motion-safe:animate-[astra-letter-up_0.75s_var(--ease-astra)_backwards]"
+        : "translate-y-0";
 
   const resolvedClassName = className || classname;
   const headingClasses =
@@ -180,19 +188,22 @@ export default function TextSpanWrapper2({
             <span key={group.key} className={WordWrapperClass}>
               {group.letters.map(({ segment, staggerIndex: index }) => {
                 const delay = `${index * 0.01}s`;
+                const layerStyle = animateOnLoad
+                  ? { transitionDelay: delay, animationDelay: `${loadDelay + index * 0.035}s` }
+                  : { transitionDelay: delay };
 
                 return (
                   <span key={segment + index} className={letterContainerClasses}>
                     <span
                       className={`${layerClasses} ${revealClasses} group-hover:-translate-y-full motion-reduce:translate-y-0 motion-reduce:group-hover:translate-y-0 print:translate-y-0`}
-                      style={{ transitionDelay: delay }}
+                      style={layerStyle}
                     >
                       {segment}
                     </span>
                     <span
                       aria-hidden="true"
                       className={`${layerClasses} ${revealClasses} group-hover:-translate-y-full motion-reduce:group-hover:translate-y-full print:hidden`}
-                      style={{ transitionDelay: delay }}
+                      style={layerStyle}
                     >
                       {segment}
                     </span>

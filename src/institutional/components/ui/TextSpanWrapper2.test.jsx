@@ -30,7 +30,10 @@ test("TextSpanWrapper2 soporta hijos numéricos y etiqueta span manteniendo la a
   assert.match(html, /^<span\b/);
   assert.match(html, /class="[^"]*\btext-xl\b/);
   assert.match(html, /<span class="sr-only[^"]*">Actividades \(4\)<\/span>/);
-  assert.match(html, /motion-safe:translate-y-full/);
+  // La entrada al cargar es una animación CSS: el HTML del servidor ya deja las letras en su sitio.
+  assert.doesNotMatch(html, /motion-safe:translate-y-full/);
+  assert.match(html, /motion-safe:animate-\[astra-letter-up_0\.75s_var\(--ease-astra\)_backwards\]/);
+  assert.match(html, /animation-delay:0s/);
   assert.match(html, /print:hidden/);
 });
 

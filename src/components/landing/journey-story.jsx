@@ -10,7 +10,7 @@
  */
 
 import { CheckmarkCircle02Icon, Mail01Icon, QrCode01Icon, Calendar03Icon } from "@hugeicons/core-free-icons";
-import { AnimatePresence, MotionConfig, motion, useInView, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
 import { accentRibbonBaseClassName, PortalIcon } from "../portal-ui";
@@ -259,7 +259,13 @@ export function JourneyStory() {
   const listRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 60%", "end 50%"] });
-  const railScale = useSpring(scrollYProgress, { stiffness: 140, damping: 26, restDelta: 0.001 });
+  const railSpring = useSpring(scrollYProgress, { stiffness: 140, damping: 26, restDelta: 0.001 });
+  // Mismo estilo en servidor y cliente; con movimiento reducido el raíl queda completo y quieto.
+  const reducedRef = useRef(false);
+  useEffect(() => {
+    reducedRef.current = Boolean(prefersReducedMotion);
+  }, [prefersReducedMotion]);
+  const railScale = useTransform(railSpring, (value) => (reducedRef.current ? 1 : value));
 
   return (
     <MotionConfig reducedMotion="user">
@@ -281,7 +287,7 @@ export function JourneyStory() {
             <span aria-hidden="true" className="absolute inset-y-[12%] left-0 hidden w-px bg-brand-line lg:block" />
             <motion.span
               aria-hidden="true"
-              style={prefersReducedMotion ? undefined : { scaleY: railScale }}
+              style={{ scaleY: railScale }}
               className="absolute inset-y-[12%] left-0 hidden w-[3px] origin-top -translate-x-px rounded-full bg-brand-primary lg:block"
             />
             <ol className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:gap-0">

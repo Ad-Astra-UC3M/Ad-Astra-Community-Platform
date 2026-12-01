@@ -187,6 +187,26 @@
   }
 }
 
+@keyframes astra-letter-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes astra-nav-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes astra-page-in {
   from {
     opacity: 0;
@@ -315,6 +335,9 @@
 }
 
 @keyframes astra-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
   to {
     transform: translateX(100%);
   }

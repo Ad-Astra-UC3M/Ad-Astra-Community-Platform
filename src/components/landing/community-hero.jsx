@@ -15,7 +15,7 @@ import { CheckmarkCircle02Icon, Mail01Icon, QrCode01Icon, Bookmark01Icon } from 
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import AnimatedWordmark from "../../institutional/components/brand/AnimatedWordmark";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
 import { accentButtonClass, secondaryButtonClass } from "../form-styles";
@@ -68,6 +68,12 @@ function delayed(delay) {
 export function CommunityHero() {
   const sectionRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
+  // El estilo con MotionValues se pinta igual en servidor y cliente (evita desajustes de hidratación); con
+  // movimiento reducido, las transformaciones devuelven su valor de reposo.
+  const reducedRef = useRef(false);
+  useEffect(() => {
+    reducedRef.current = Boolean(prefersReducedMotion);
+  }, [prefersReducedMotion]);
   const pointerX = useSpring(useMotionValue(0), { stiffness: 120, damping: 20, mass: 0.6 });
   const pointerY = useSpring(useMotionValue(0), { stiffness: 120, damping: 20, mass: 0.6 });
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
@@ -78,8 +84,8 @@ export function CommunityHero() {
   const nearY = useTransform(pointerY, (value) => value * 16);
   const farX = useTransform(pointerX, (value) => value * -12);
   const farY = useTransform(pointerY, (value) => value * -9);
-  const photoScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
-  const cardsLift = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const photoScale = useTransform(scrollYProgress, (value) => (reducedRef.current ? 1 : 1 + value * 0.08));
+  const cardsLift = useTransform(scrollYProgress, (value) => (reducedRef.current ? 0 : value * -70));
   const nearCombinedY = useTransform(() => nearY.get() + cardsLift.get());
   const farCombinedY = useTransform(() => farY.get() + cardsLift.get() * 0.45);
 
@@ -88,7 +94,7 @@ export function CommunityHero() {
    * @param event Evento de puntero sobre la sección.
    */
   function handlePointerMove(event) {
-    if (prefersReducedMotion || event.pointerType === "touch") return;
+    if (reducedRef.current || event.pointerType === "touch") return;
     const rect = event.currentTarget.getBoundingClientRect();
     pointerX.set((event.clientX - rect.left) / rect.width - 0.5);
     pointerY.set((event.clientY - rect.top) / rect.height - 0.5);
@@ -100,7 +106,7 @@ export function CommunityHero() {
     pointerY.set(0);
   }
 
-  const depth = (x, y) => (prefersReducedMotion ? undefined : { x, y });
+  const depth = (x, y) => ({ x, y });
 
   return (
     <section
@@ -152,35 +158,35 @@ export function CommunityHero() {
           Plataforma <AnimatedWordmark inline ariaLabel="Ad Astra" className="mx-0.5 h-[0.92em] align-[-0.08em]" /> UC3M
         </span>
         <h1>
-          <TextSpanWrapper2 as="span" animateOnLoad className="block">
+          <TextSpanWrapper2 as="span" animateOnLoad loadDelay={0.08} className="block">
             Comunidad
           </TextSpanWrapper2>{" "}
           <span className="mt-1.5 inline-flex flex-wrap items-center gap-x-[0.28em] gap-y-1">
-            <AnimatedWordmark ariaLabel="Ad Astra" animateOnLoad inline className="h-[0.94em] text-brand-surface" />{" "}
-            <TextSpanWrapper2 as="span" animateOnLoad>
+            <AnimatedWordmark ariaLabel="Ad Astra" animateOnLoad loadDelay={0.32} inline className="h-[0.94em] text-brand-surface" />{" "}
+            <TextSpanWrapper2 as="span" animateOnLoad loadDelay={0.62}>
               UC3M
             </TextSpanWrapper2>
           </span>
         </h1>
-        <p className={"max-w-[44ch] text-[1.1rem] leading-relaxed text-brand-surface sm:text-[1.2rem]" + riseClass} style={delayed(0.35)}>
+        <p className={"max-w-[44ch] text-[1.1rem] leading-relaxed text-brand-surface sm:text-[1.2rem]" + riseClass} style={delayed(0.55)}>
           Explora los talleres y encuentros de{" "}
           <AnimatedWordmark inline ariaLabel="Ad Astra" className="ms-0.5 h-[0.76em] align-[-0.05em]" />, reserva tu
           turno, descubre oportunidades y lleva tu tarjeta QR al evento.
         </p>
-        <div className={"flex flex-wrap items-center gap-3" + riseClass} style={delayed(0.5)}>
+        <div className={"flex flex-wrap items-center gap-3" + riseClass} style={delayed(0.72)}>
           <Link className={accentButtonClass + ctaMotionClass + " group/cta"} href="/sign-up">Crear cuenta</Link>
           <Link className={secondaryButtonClass + ctaMotionClass} href="/sign-in">Acceder</Link>
         </div>
         <ol
           aria-label="Tu recorrido en Comunidad"
           className={"relative mt-1 flex max-w-md flex-wrap items-center gap-x-2 gap-y-2 font-sans text-xs font-semibold text-brand-soft" + riseClass}
-          style={delayed(0.7)}
+          style={delayed(0.9)}
         >
           {journey.map(({ label, icon }, index) => (
             <li key={label} className="inline-flex items-center gap-2">
               <span
                 className={"inline-flex items-center gap-1.5 rounded-full border border-brand-soft/35 bg-brand-surface/5 px-2.5 py-1" + popClass}
-                style={delayed(0.8 + index * 0.14)}
+                style={delayed(1 + index * 0.14)}
               >
                 <PortalIcon icon={icon} size={14} className="text-brand-accent" />
                 {label}
@@ -189,7 +195,7 @@ export function CommunityHero() {
                 <span
                   aria-hidden="true"
                   className="h-px w-5 origin-left bg-brand-accent/70 motion-safe:animate-[astra-draw-x_0.5s_var(--ease-astra)_both] sm:w-7"
-                  style={{ animationDelay: `${0.9 + index * 0.14}s` }}
+                  style={{ animationDelay: `${1.08 + index * 0.14}s` }}
                 />
               )}
             </li>
@@ -201,7 +207,7 @@ export function CommunityHero() {
         <div className="absolute inset-0 overflow-hidden motion-safe:animate-[astra-wipe-left_1.15s_var(--ease-astra)_0.12s_both]">
           <motion.div
             className="absolute inset-0 motion-safe:animate-[astra-settle_1.8s_var(--ease-astra)_0.12s_both]"
-            style={prefersReducedMotion ? undefined : { scale: photoScale }}
+            style={{ scale: photoScale }}
           >
             <Image
               src="/brand/community.webp"
@@ -221,7 +227,7 @@ export function CommunityHero() {
           className="pointer-events-none absolute top-[11%] right-3 z-20 hidden sm:right-5 sm:block md:top-[9%]"
         >
           <div className="motion-safe:animate-[astra-bob_6s_ease-in-out_2s_infinite]">
-            <div className={"flex items-center gap-2 rounded-md border border-brand-line/60 bg-brand-surface/95 px-3 py-2 font-sans text-xs font-bold text-brand-ink shadow-[0_10px_30px_-12px_rgb(47_51_103/0.55)]" + popClass} style={delayed(1.05)}>
+            <div className={"flex items-center gap-2 rounded-md border border-brand-line/60 bg-brand-surface/95 px-3 py-2 font-sans text-xs font-bold text-brand-ink shadow-[0_10px_30px_-12px_rgb(47_51_103/0.55)]" + popClass} style={delayed(1.3)}>
               <span className="grid size-6 place-items-center rounded-full bg-brand-accent">
                 <PortalIcon icon={CheckmarkCircle02Icon} size={14} />
               </span>
@@ -236,7 +242,7 @@ export function CommunityHero() {
           className="pointer-events-none absolute bottom-[13%] left-[26%] z-20 hidden lg:block"
         >
           <div className="motion-safe:animate-[astra-bob_7s_ease-in-out_3s_infinite]">
-            <div className={"flex items-center gap-2 rounded-md border border-brand-primary/40 bg-brand-primary/95 px-3 py-2 font-sans text-xs font-bold text-brand-surface shadow-[0_10px_30px_-12px_rgb(47_51_103/0.6)]" + popClass} style={delayed(1.35)}>
+            <div className={"flex items-center gap-2 rounded-md border border-brand-primary/40 bg-brand-primary/95 px-3 py-2 font-sans text-xs font-bold text-brand-surface shadow-[0_10px_30px_-12px_rgb(47_51_103/0.6)]" + popClass} style={delayed(1.6)}>
               <PortalIcon icon={Bookmark01Icon} size={14} className="text-brand-accent" />
               Oportunidad guardada
             </div>
@@ -249,7 +255,7 @@ export function CommunityHero() {
           className="pointer-events-none absolute right-3 bottom-4 z-20 sm:right-6 sm:bottom-6"
         >
           <div className="motion-safe:animate-[astra-bob_5.5s_ease-in-out_2.4s_infinite]">
-            <div className={"grid w-[8.5rem] gap-2 rounded-lg border border-brand-soft/40 bg-brand-ink/92 p-3 text-brand-surface shadow-[0_18px_40px_-14px_rgb(20_22_60/0.8)] backdrop-blur-sm sm:w-44" + popClass} style={delayed(1.2)}>
+            <div className={"grid w-[8.5rem] gap-2 rounded-lg border border-brand-soft/40 bg-brand-ink/92 p-3 text-brand-surface shadow-[0_18px_40px_-14px_rgb(20_22_60/0.8)] backdrop-blur-sm sm:w-44" + popClass} style={delayed(1.45)}>
               <div className="flex items-center justify-between font-sans text-[0.65rem] font-bold tracking-wide text-brand-soft uppercase">
                 <span>Tarjeta QR</span>
                 <span className="size-1.5 rounded-full bg-brand-accent motion-safe:animate-[astra-twinkle_1.6s_ease-in-out_infinite]" />
