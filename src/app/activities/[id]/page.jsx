@@ -139,7 +139,7 @@ export default async function ActivityPage({ params, searchParams }) {
           ) : (
             <PortalFigure
               image={{
-                imageUrl: "/brand/rocket-a4-concept-blueprint.png",
+                imageUrl: "/brand/ascend-a4-concept-blueprint.webp",
                 imageAlt: "Representación conceptual aeroespacial del proyecto",
               }}
               caption={

@@ -29,7 +29,11 @@ const heroImageClass = [
   "after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:z-10 after:h-7 after:bg-brand-accent after:[clip-path:polygon(0_87%,100%_0,100%_14%,0_100%)]",
   "sm:before:inset-y-0 sm:before:left-0 sm:before:right-auto sm:before:h-auto sm:before:w-[var(--diagonal)] sm:before:[clip-path:polygon(0_0,100%_0,0_100%)]",
   "sm:after:inset-y-0 sm:after:left-0 sm:after:right-auto sm:after:h-auto sm:after:w-[calc(var(--diagonal)+6px)] sm:after:[clip-path:polygon(calc(100%-6px)_0,100%_0,6px_100%,0_100%)]",
+  // Entrada: la diagonal amarilla se traza de arriba abajo mientras la foto se descubre (CSS, sin JavaScript).
+  "sm:after:origin-top motion-safe:sm:after:animate-[astra-draw-y_0.9s_var(--ease-astra)_0.45s_both]",
 ].join(" ");
+
+const riseClass = " motion-safe:animate-[astra-rise_0.8s_var(--ease-astra)_both]";
 
 /**
  * Next.js ejecuta esta página al entrar en el portal. Carga la sesión y muestra la primera próxima
@@ -64,23 +68,27 @@ export default async function HomePage() {
           >
             {`Hola, ${user.firstName}`}
           </TextSpanWrapper2>
-          <p className="max-w-[46ch] text-[1.04rem]">
+          <p className={"max-w-[46ch] text-[1.04rem]" + riseClass} style={{ animationDelay: "0.35s" }}>
             Consulta tus próximos talleres y encuentra tu siguiente oportunidad.
           </p>
-          <Link href="/activities" className={accentButtonClass + " transition-all duration-200 ease-astra hover:text-brand-ink motion-safe:hover:-translate-y-0.5 focus-visible:outline-brand-accent"}>
+          <Link href="/activities" className={accentButtonClass + " hover:text-brand-ink motion-safe:hover:-translate-y-0.5 focus-visible:outline-brand-accent" + riseClass} style={{ animationDelay: "0.5s" }}>
             <PortalIcon icon={Calendar03Icon} size={16} />
             Explorar actividades
           </Link>
         </div>
         <figure className={heroImageClass}>
-          <Image
-            src="/brand/rocket-sunset.webp"
-            alt="Cohete universitario sobre una rampa al atardecer"
-            fill
-            preload
-            sizes="(min-width: 1280px) 640px, (min-width: 640px) 50vw, 100vw"
-            className="object-cover object-[50%_30%]"
-          />
+          <div className="absolute inset-0 overflow-hidden motion-safe:animate-[astra-wipe-left_1.1s_var(--ease-astra)_0.1s_both]">
+            <div className="absolute inset-0 motion-safe:animate-[astra-settle_1.8s_var(--ease-astra)_0.1s_both]">
+              <Image
+                src="/brand/rocket-sunset.webp"
+                alt="Cohete universitario sobre una rampa al atardecer"
+                fill
+                preload
+                sizes="(min-width: 1280px) 640px, (min-width: 640px) 50vw, 100vw"
+                className="object-cover object-[50%_30%]"
+              />
+            </div>
+          </div>
         </figure>
       </section>
 

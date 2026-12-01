@@ -19,7 +19,7 @@ export function AdminTable({ label, headers, children }) {
       tabIndex={0}
       className="min-w-0 overflow-x-auto rounded-lg border border-brand-line bg-brand-surface focus-visible:outline-2 focus-visible:outline-brand-primary"
     >
-      <table className="w-full min-w-[610px] border-collapse text-left text-base [&_td]:border-t [&_td]:border-brand-line [&_td]:px-4 [&_td]:py-3 [&_td]:align-middle [&_td]:[overflow-wrap:anywhere] [&_tbody_tr:nth-child(even)]:bg-brand-panel">
+      <table className="w-full min-w-[610px] border-collapse text-left text-base [&_td]:border-t [&_td]:border-brand-line [&_td]:px-4 [&_td]:py-3 [&_td]:align-middle [&_td]:[overflow-wrap:anywhere] [&_tbody_tr:nth-child(even)]:bg-brand-panel [&_tbody_tr]:transition-colors [&_tbody_tr]:duration-200 [&_tbody_tr:hover]:bg-brand-soft/35">
         <thead className="bg-brand-ink text-brand-surface">
           <tr>
             {headers.map((header) => (

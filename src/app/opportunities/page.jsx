@@ -8,7 +8,7 @@ import Link from "next/link";
 import { secondaryButtonClass } from "../../components/form-styles";
 import { OpportunityListing, opportunityStatusMessages } from "../../components/opportunity-listing";
 import { PageHeading, pageClassName } from "../../components/page-layout";
-import { portalFeedbackClassName, portalPanelClassName, PortalIcon } from "../../components/portal-ui";
+import { EmptyState, portalFeedbackClassName, PortalIcon } from "../../components/portal-ui";
 import { listVisibleOpportunities } from "../../server/opportunities/operations";
 
 export const metadata = { title: "Oportunidades" };
@@ -63,7 +63,7 @@ export default async function OpportunitiesPage({ searchParams }) {
           })}
         </nav>
         {opportunities.length === 0 ? (
-          <section className={portalPanelClassName + " mt-4"}>
+          <EmptyState className="mt-4">
             <p>
               {activeFilter.key
                 ? "No hay oportunidades publicadas para este filtro en este momento."
@@ -72,7 +72,7 @@ export default async function OpportunitiesPage({ searchParams }) {
             {activeFilter.key && (
               <Link className={secondaryButtonClass} href="/opportunities">Ver todas las oportunidades</Link>
             )}
-          </section>
+          </EmptyState>
         ) : (
           opportunities.map((opportunity) => (
             <OpportunityListing

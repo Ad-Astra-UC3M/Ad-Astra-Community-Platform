@@ -15,6 +15,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { primaryButtonClass, secondaryButtonClass } from "../../components/form-styles";
+import { CountUp } from "../../components/count-up";
 import { PageHeading, pageClassName } from "../../components/page-layout";
 import { OrbitalMotif, PortalIcon, portalMutedPanelClassName, portalPanelClassName } from "../../components/portal-ui";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
@@ -150,14 +151,15 @@ export default async function AdminPage() {
           </TextSpanWrapper2>
         </h2>
         <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleModules.map((mod) => (
+          {visibleModules.map((mod, index) => (
             <li
-              className="grid min-w-0 content-between gap-4 rounded-lg border border-brand-line bg-brand-surface p-5"
+              className="group/module grid min-w-0 content-between gap-4 rounded-lg border border-brand-line bg-brand-surface p-5 transition-[border-color,box-shadow,transform] duration-300 ease-astra hover:border-brand-primary hover:shadow-[0_16px_36px_-26px_rgb(47_51_103/0.7)] motion-safe:hover:-translate-y-0.5 motion-safe:animate-[astra-rise_0.7s_var(--ease-astra)_both]"
+              style={{ animationDelay: `${0.1 + index * 0.06}s` }}
               key={mod.href}
             >
               <div className="grid gap-2.5">
                 <h3 className="flex items-center gap-3 font-serif text-xl font-bold text-brand-ink">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-soft/40 text-brand-primary">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-soft/40 text-brand-primary transition-colors duration-300 group-hover/module:bg-brand-accent group-hover/module:text-brand-ink">
                     <PortalIcon icon={mod.icon} size={20} />
                   </span>
                   <span>{mod.title}</span>
@@ -182,19 +184,19 @@ export default async function AdminPage() {
           </h2>
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-brand-line bg-brand-line sm:grid-cols-4">
             <div className="grid gap-1 bg-brand-surface p-4">
-              <strong className="font-serif text-3xl leading-none font-bold text-brand-ink">{metrics.totalAccounts}</strong>
+              <CountUp className="font-serif text-3xl leading-none font-bold text-brand-ink tabular-nums" value={metrics.totalAccounts} />
               <span className="text-sm">Cuentas verificadas</span>
             </div>
             <div className="grid gap-1 bg-brand-surface p-4">
-              <strong className="font-serif text-3xl leading-none font-bold text-brand-ink">{metrics.activeAccounts}</strong>
+              <CountUp className="font-serif text-3xl leading-none font-bold text-brand-ink tabular-nums" value={metrics.activeAccounts} />
               <span className="text-sm">Activas</span>
             </div>
             <div className="grid gap-1 bg-brand-surface p-4">
-              <strong className="font-serif text-3xl leading-none font-bold text-brand-ink">{metrics.deactivatedAccounts}</strong>
+              <CountUp className="font-serif text-3xl leading-none font-bold text-brand-ink tabular-nums" value={metrics.deactivatedAccounts} />
               <span className="text-sm">Desactivadas</span>
             </div>
             <div className="grid gap-1 bg-brand-panel p-4">
-              <strong className="font-serif text-3xl leading-none font-bold text-brand-ink">{metrics.pendingDeletionRequests}</strong>
+              <CountUp className="font-serif text-3xl leading-none font-bold text-brand-ink tabular-nums" value={metrics.pendingDeletionRequests} />
               <span className="text-sm">Solicitudes abiertas</span>
             </div>
           </div>

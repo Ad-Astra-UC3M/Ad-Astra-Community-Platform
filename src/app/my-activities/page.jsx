@@ -7,7 +7,7 @@ import { Calendar03Icon, Clock01Icon, RepeatIcon, Tick01Icon } from "@hugeicons/
 import Link from "next/link";
 import { inputClass, primaryButtonClass, secondaryButtonClass } from "../../components/form-styles";
 import { PageHeading, pageClassName } from "../../components/page-layout";
-import { portalFeedbackClassName, portalPanelClassName, PortalIcon } from "../../components/portal-ui";
+import { EmptyState, portalFeedbackClassName, portalPanelClassName, PortalIcon } from "../../components/portal-ui";
 import { ReservationAgendaCard, ReservationHistoryRow } from "../../components/reservation-agenda";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
 import { listMyReservations } from "../../server/activities/portal";
@@ -191,7 +191,9 @@ export default async function MyActivitiesPage({ searchParams }) {
             ))}
           </ol>
         ) : (
-          <p className={portalPanelClassName}>Aún no tienes turnos en tu historial.</p>
+          <EmptyState as="div">
+            <p>Aún no tienes turnos en tu historial.</p>
+          </EmptyState>
         )}
       </section>
     </main>

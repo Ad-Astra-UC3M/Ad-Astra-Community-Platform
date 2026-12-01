@@ -63,13 +63,17 @@ export function HomeShortcuts({ showAdmin = false }) {
 
   return (
     <ul className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 sm:gap-3">
-      {shortcuts.map(({ href, label, description, Icon, highlighted }) => (
-        <li key={href} className="min-w-0">
+      {shortcuts.map(({ href, label, description, Icon, highlighted }, index) => (
+        <li
+          key={href}
+          className="min-w-0 motion-safe:animate-[astra-rise_0.7s_var(--ease-astra)_both]"
+          style={{ animationDelay: `${0.25 + index * 0.06}s` }}
+        >
           <AnimateIcon animateOnHover animateOnTap completeOnStop asChild>
             <Link
               href={href}
               className={
-                "group/shortcut grid h-full min-h-[5.2rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-sm border border-brand-line border-s-4 border-s-brand-primary p-3.5 text-brand-ink no-underline transition-all duration-200 ease-astra hover:border-brand-primary hover:bg-brand-panel hover:shadow-xs motion-safe:hover:-translate-y-0.5 motion-reduce:transform-none sm:p-4 " +
+                "group/shortcut grid h-full min-h-[5.2rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-sm border border-brand-line border-s-4 border-s-brand-primary p-3.5 text-brand-ink no-underline transition-all duration-200 ease-astra hover:border-brand-primary hover:bg-brand-panel hover:shadow-[0_10px_24px_-16px_rgb(47_51_103/0.6)] active:scale-[0.985] motion-safe:hover:-translate-y-0.5 motion-reduce:transform-none sm:p-4 " +
                 (highlighted ? "bg-brand-soft/30" : "bg-brand-surface")
               }
             >
