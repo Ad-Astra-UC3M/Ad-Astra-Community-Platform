@@ -89,7 +89,7 @@ export function AccountCodeField({ label }) {
         pattern="[0-9]{6}"
         maxLength={6}
         required
-        className={inputClass + " max-w-48"}
+        className={inputClass + " max-w-48 text-center font-sans text-lg tracking-[0.35em] tabular-nums"}
       />
     </label>
   );

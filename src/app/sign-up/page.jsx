@@ -5,6 +5,7 @@
 
 import { AccessPage } from "../../components/access-page";
 import { primaryButtonClass, inputClass } from "../../components/form-styles";
+import { PendingSubmitButton } from "../../components/pending-submit-button";
 import Link from "next/link";
 import { InstitutionalEmailField, PasswordField } from "../../components/account-code-fields";
 import { BackLink } from "../../components/back-link";
@@ -119,7 +120,7 @@ export default async function SignUpPage({ searchParams }) {
             <AnimatedWordmark inline ariaLabel="Ad Astra" className="mx-0.5 h-[0.76em] align-[-0.05em]" />{" "}
             UC3M.
           </label>
-          <button type="submit" className={primaryButtonClass}>Crear cuenta</button>
+          <PendingSubmitButton className={primaryButtonClass}>Crear cuenta</PendingSubmitButton>
         </form>
         <Link href="/sign-in">Ya tengo una cuenta</Link>
       </div>

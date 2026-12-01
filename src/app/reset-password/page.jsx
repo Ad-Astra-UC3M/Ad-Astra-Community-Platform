@@ -5,6 +5,7 @@
 
 import { AccessPage } from "../../components/access-page";
 import { primaryButtonClass } from "../../components/form-styles";
+import { PendingSubmitButton } from "../../components/pending-submit-button";
 import Link from "next/link";
 import {
   AccountCodeField,
@@ -62,7 +63,7 @@ export default async function ResetPasswordPage({ searchParams }) {
           <AccountCodeField label="Código de recuperación" />
           <PasswordField label="Nueva contraseña" autoComplete="new-password" />
           <PasswordField name="confirmPassword" label="Confirmar nueva contraseña" autoComplete="new-password" />
-          <button type="submit" className={primaryButtonClass}>Guardar nueva contraseña</button>
+          <PendingSubmitButton className={primaryButtonClass}>Guardar nueva contraseña</PendingSubmitButton>
         </form>
         <div className="flex flex-wrap items-center gap-4">
           <BackLink href="/forgot-password">Solicitar un nuevo código</BackLink>

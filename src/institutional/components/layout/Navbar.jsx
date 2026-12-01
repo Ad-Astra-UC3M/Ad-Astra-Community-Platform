@@ -1,4 +1,5 @@
 import { AnimateIcon } from "@animate-ui/react/icons";
+import { MotionConfig, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -90,7 +91,7 @@ export default function Navbar({ authenticated = false, hasAdmin = false, accoun
 				if (event.target.matches?.(":focus-visible")) setHidden(false);
 			}}
 			className={`fixed top-0 left-0 right-0 z-999 flex h-16 w-[90%] items-center gap-2 m-auto bg-astra-cream text-brand-ink px-4 md:px-8 min-[1080px]:gap-0 rounded-lg border my-4
-			transition-transform duration-300 ${hidden ? "-translate-y-2/1" : "translate-y-0"}`}
+			transition-[translate,box-shadow] duration-300 motion-safe:animate-[astra-nav-in_0.8s_var(--ease-astra)_both] ${hidden ? "-translate-y-2/1" : "translate-y-0"}`}
 		>
 			<div className="flex h-full min-w-0 flex-1 items-center justify-start">
 				<Link
@@ -161,6 +162,7 @@ function hasKeyboardFocusInside(header) {
 
 export function DesktopNavbar({ links = navItems, activeHref = null }) {
 	return (
+		<MotionConfig reducedMotion="user">
 		<nav aria-label="Navegación principal">
 			<ul className="flex flex-row items-center gap-1.5 xl:gap-3">
 				{links.map((item) => {
@@ -168,21 +170,32 @@ export function DesktopNavbar({ links = navItems, activeHref = null }) {
 						return <NavDropdown key={item.label} item={item} />;
 					}
 
+					const active = item.href === activeHref;
 					return (
-						<li key={item.href}>
+						<li key={item.href} className="relative">
 							<NavLink
 								className={navLinkClassName}
 								activeClassName={activeNavLinkClassName}
 								href={item.href}
-								active={item.href === activeHref}
+								active={active}
 							>
 								{item.label}
 							</NavLink>
+							{/* Trazo amarillo de la sección actual: se desliza al cambiar de ruta. */}
+							{active && (
+								<motion.span
+									layoutId="desktop-nav-indicator"
+									transition={{ type: "spring", stiffness: 480, damping: 36 }}
+									aria-hidden="true"
+									className="pointer-events-none absolute right-2.5 -bottom-1.5 left-2.5 h-[3px] -skew-x-[24deg] bg-brand-accent"
+								/>
+							)}
 						</li>
 					);
 				})}
 			</ul>
 		</nav>
+		</MotionConfig>
 	);
 }
 

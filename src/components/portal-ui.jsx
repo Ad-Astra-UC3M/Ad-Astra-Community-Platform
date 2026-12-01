@@ -122,16 +122,67 @@ export function ActivityDates({ shifts }) {
  */
 export function PortalFigure({ image, caption = image.imageAlt, eager = false, className = "" }) {
   return (
-    <figure className={"overflow-hidden rounded-lg border border-brand-line bg-brand-surface " + className}>
-      <img
-        src={image.imageUrl}
-        alt={image.imageAlt}
-        loading={eager ? "eager" : "lazy"}
-        className="aspect-[16/8.2] w-full object-cover"
-      />
+    <figure className={"group/figure overflow-hidden rounded-lg border border-brand-line bg-brand-surface " + className}>
+      <div className="overflow-hidden">
+        <img
+          src={image.imageUrl}
+          alt={image.imageAlt}
+          loading={eager ? "eager" : "lazy"}
+          className="aspect-[16/8.2] w-full object-cover transition-transform duration-700 ease-astra motion-safe:group-hover/figure:scale-[1.04] motion-safe:group-hover/card:scale-[1.04]"
+        />
+      </div>
       <figcaption className="border-t border-brand-line bg-brand-surface px-3 py-2 text-sm text-brand-ink">
         {caption}
       </figcaption>
     </figure>
+  );
+}
+
+/**
+ * Indicador de carga con un satélite que orbita un núcleo azul. Decorativo: el texto de carga lo aporta el llamador.
+ * Con movimiento reducido, el satélite queda quieto.
+ * @param props.className Clases de tamaño o color.
+ * @returns Elemento `aria-hidden` de 2,5 rem.
+ */
+export function LoadingOrbit({ className = "" }) {
+  return (
+    <span aria-hidden="true" className={`relative grid size-10 shrink-0 place-items-center ${className}`}>
+      <span className="absolute inset-0 rounded-full border border-dashed border-brand-secondary/70" />
+      <span className="absolute inset-0 motion-safe:animate-[astra-spin_1.4s_linear_infinite]">
+        <span className="absolute -top-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-brand-accent shadow-[0_0_8px_2px_rgb(255_219_90/0.6)]" />
+      </span>
+      <span className="size-3 rounded-full bg-brand-primary" />
+    </span>
+  );
+}
+
+/**
+ * Bloque de esqueleto con barrido de luz para estados de carga. El barrido se detiene con movimiento reducido.
+ * @param props.className Dimensiones del bloque.
+ * @returns `<span>` decorativo.
+ */
+export function SkeletonBlock({ className = "" }) {
+  return (
+    <span aria-hidden="true" className={`relative block overflow-hidden rounded-lg bg-brand-panel ${className}`}>
+      <span className="absolute inset-0 opacity-0 motion-safe:opacity-100 bg-[linear-gradient(90deg,transparent,rgb(254_255_238/0.75),transparent)] motion-safe:animate-[astra-shimmer_1.6s_ease-in-out_infinite]" />
+    </span>
+  );
+}
+
+/**
+ * Estado vacío del portal: motivo orbital animado, mensaje y acción opcional dentro de un panel.
+ * @param props.as Elemento raíz (`section` por defecto).
+ * @param props.children Mensaje y acciones; el llamador conserva su encabezado o párrafo.
+ * @param props.className Clases adicionales del panel.
+ * @returns Panel con el motivo flotando suavemente (estático con movimiento reducido).
+ */
+export function EmptyState({ as: Root = "section", children, className = "" }) {
+  return (
+    <Root className={`${portalPanelClassName} relative overflow-hidden ${className}`}>
+      <span aria-hidden="true" className="pointer-events-none absolute -top-3 -right-4 opacity-70">
+        <OrbitalMotif className="h-20 w-40 text-brand-secondary/60 motion-safe:animate-[astra-bob_6s_ease-in-out_infinite]" />
+      </span>
+      {children}
+    </Root>
   );
 }

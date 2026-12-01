@@ -5,6 +5,7 @@
  */
 
 import { AnimateIcon } from "@animate-ui/react/icons";
+import { MotionConfig, motion } from "motion/react";
 import { Calendar } from "../../../components/animate-ui/icons/hugeicons/calendar";
 import { Home03 } from "../../../components/animate-ui/icons/hugeicons/home-03";
 import { QrCode } from "../../../components/animate-ui/icons/hugeicons/qr-code";
@@ -23,7 +24,7 @@ const icons = {
 // Las etiquetas usan la sans del sistema a 12 px y en una línea: la Bodoni institucional pierde los trazos finos a
 // tamaños tan pequeños.
 const linkClassName =
-	"relative flex min-h-14 flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-center transition-colors hover:text-brand-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary";
+	"relative flex min-h-14 flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-center transition-[color,transform] duration-200 ease-astra hover:text-brand-primary active:scale-[0.94] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary";
 
 // El activo no cambia de grosor: la negrita desbordaría «Actividades» en un hueco de 60 px. Lo distinguen el
 // color, el trazo del icono y la barra superior.
@@ -40,6 +41,7 @@ const activeLinkClassName = "text-brand-primary";
  */
 export function MemberBottomNav({ links, activeHref }) {
 	return (
+		<MotionConfig reducedMotion="user">
 		<nav
 			aria-label="Accesos rápidos"
 			className="fixed inset-x-0 bottom-0 z-[998] border-t border-brand-control bg-astra-cream shadow-[0_-2px_8px_rgba(39,41,92,0.08)] pb-[env(safe-area-inset-bottom)] min-[1080px]:hidden print:hidden"
@@ -65,9 +67,12 @@ export function MemberBottomNav({ links, activeHref }) {
 										focusable="false"
 									/>
 									{/* Marca no cromática del activo: una barra sobre el icono, además del color y el trazo del icono. */}
+									{/* La barra se desliza entre accesos al navegar (`layoutId`); con movimiento reducido salta. */}
 									{active && (
-										<span
+										<motion.span
 											data-active-indicator
+											layoutId="member-bottom-nav-indicator"
+											transition={{ type: "spring", stiffness: 520, damping: 38 }}
 											aria-hidden="true"
 											className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-brand-primary"
 										/>
@@ -80,5 +85,6 @@ export function MemberBottomNav({ links, activeHref }) {
 				})}
 			</ul>
 		</nav>
+		</MotionConfig>
 	);
 }
