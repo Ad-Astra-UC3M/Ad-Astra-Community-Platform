@@ -71,14 +71,14 @@ export function CommunityPillars() {
                 className="size-full object-cover transition-transform duration-500 ease-astra motion-safe:group-hover:scale-[1.03]"
               />
               <span className="absolute top-3 left-3 rounded-sm bg-brand-accent px-2.5 py-1 font-display text-[0.68rem] text-brand-ink uppercase">
-                Encuentros y talleres reales
+                Actividades de la asociación
               </span>
             </div>
             <div className="grid gap-2 p-5 sm:p-6">
-              <h3 className="text-xl text-brand-surface">Actividades presenciales organizadas por responsables</h3>
+              <h3 className="text-xl text-brand-surface">Actividades presenciales publicadas por el equipo</h3>
               <p className="text-[1rem] leading-relaxed text-brand-soft">
-                Ponencias técnicas, sesiones prácticas de integración y visitas coordinadas por el equipo de la
-                asociación, con control de aforo por turno y trazabilidad clara de asistencia.
+                Cuando la asociación abre un taller o un encuentro, lo publica aquí con sus turnos y aforo. Te
+                apuntas, recibes tu plaza y la asistencia se registra con tu tarjeta QR.
               </p>
             </div>
           </motion.article>
@@ -99,11 +99,11 @@ export function CommunityPillars() {
               </span>
             </div>
             <div className="grid gap-2 p-5 sm:p-6">
-              <h3 className="text-xl text-brand-ink">Cerca de nuestras misiones y equipos técnicos</h3>
+              <h3 className="text-xl text-brand-ink">Un mismo plano para todo lo que haces</h3>
               <p className="text-[0.98rem] leading-relaxed text-brand-ink/90">
-                Descubre de primera mano cómo trabajan las divisiones de{" "}
-                <AnimatedWordmark inline ariaLabel="Ad Astra" className="mx-0.5 h-[0.76em] align-[-0.05em]" />{" "}
-                — desde el satélite SIGMA hasta lanzadores y propulsión — en charlas y sesiones abiertas a estudiantes UC3M.
+                Turnos, tarjeta de asistencia, oportunidades y perfil viven en una sola cuenta de{" "}
+                <AnimatedWordmark inline ariaLabel="Ad Astra" className="mx-0.5 h-[0.76em] align-[-0.05em]" />, sin
+                formularios sueltos ni listas en papel.
               </p>
             </div>
           </motion.article>
@@ -124,7 +124,7 @@ export function CommunityPillars() {
             </div>
             <ul className="grid gap-2 border-t border-brand-line/70 pt-3 font-sans text-xs font-semibold text-brand-primary">
               <li>
-                • Convocatorias verificadas por coordinación de{" "}
+                • Convocatorias publicadas por el equipo de{" "}
                 <AnimatedWordmark inline ariaLabel="Ad Astra" className="mx-0.5 h-[0.82em] align-[-0.06em]" />
               </li>
               <li>• Marcadores personales sincronizados en tu cuenta</li>

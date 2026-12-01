@@ -24,24 +24,28 @@ const showcaseTabs = [
     label: "Talleres y turnos",
     shortSummary: "Inscripción por franja horaria",
     Icon: Calendar,
+    path: "/activities",
   },
   {
     id: "qr-pass",
     label: "Tarjeta QR digital",
     shortSummary: "Acreditación rápida en puerta",
     Icon: QrCode,
+    path: "/qr-card",
   },
   {
     id: "opportunities",
     label: "Prácticas e I+D",
     shortSummary: "Convocatorias seleccionadas",
     Icon: Rocket01,
+    path: "/opportunities",
   },
   {
     id: "profile",
     label: "Perfil y talento",
     shortSummary: "Difusión bajo consentimiento",
     Icon: User,
+    path: "/profile",
   },
 ];
 
@@ -49,14 +53,14 @@ const sampleShifts = [
   {
     id: "cubesat-morning",
     title: "Integración CubeSat · Turno mañana",
-    slot: "10:00 – 12:00 · Edificio Sabatini, sala técnica",
+    slot: "10:00 – 12:00 · Sala por confirmar",
     reserved: 18,
     capacity: 24,
   },
   {
     id: "avionics-afternoon",
     title: "Aviónica y telemetría · Turno tarde",
-    slot: "16:30 – 18:30 · Laboratorio de sistemas embebidos",
+    slot: "16:30 – 18:30 · Sala por confirmar",
     reserved: 9,
     capacity: 20,
   },
@@ -65,9 +69,9 @@ const sampleShifts = [
 const sampleOpportunities = [
   {
     id: "propulsion-lab",
-    kind: "Investigación UC3M",
-    title: "Grupo de propulsión y análisis térmico",
-    entity: "Departamento de Ingeniería Aeroespacial",
+    kind: "Investigación · Ejemplo",
+    title: "Línea de investigación en propulsión",
+    entity: "Grupo de investigación universitario",
     detail: "Colaboración en instrumentación de banco de ensayos y tratamiento de datos experimentales.",
   },
   {
@@ -467,6 +471,7 @@ function ProfilePreview() {
 export function PlatformShowcase() {
   const prefersReducedMotion = useReducedMotion();
   const [activeTabId, setActiveTabId] = useState(showcaseTabs[0].id);
+  const activeTab = showcaseTabs.find((tab) => tab.id === activeTabId) ?? showcaseTabs[0];
 
   /**
    * Gestiona la navegación por teclado (`ArrowLeft`, `ArrowRight`, `Home`, `End`) en el `tablist`.
@@ -569,17 +574,44 @@ export function PlatformShowcase() {
           })}
         </div>
 
-        <div className="mt-4 rounded-lg border border-brand-line bg-brand-surface/85 p-4 sm:p-6">
+        <div className="mt-4 overflow-hidden rounded-lg border border-brand-line bg-brand-surface/85 shadow-[0_24px_50px_-34px_rgb(47_51_103/0.55)]">
+          {/* Barra de ventana decorativa: sitúa cada vista en la ruta real del portal. */}
+          <div aria-hidden="true" className="flex min-w-0 items-center gap-3 border-b border-brand-line/70 bg-brand-surface px-3 py-2 sm:px-4">
+            <span className="flex shrink-0 gap-1.5">
+              <span className="size-2 rounded-full bg-brand-accent" />
+              <span className="size-2 rounded-full bg-brand-secondary" />
+              <span className="size-2 rounded-full bg-brand-soft" />
+            </span>
+            <span className="min-w-0 flex-1 truncate rounded-sm bg-brand-panel px-2.5 py-0.5 font-sans text-xs text-brand-ink/75">
+              comunidad
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={activeTab.path}
+                  className="inline-block text-brand-primary"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  {activeTab.path}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            <span className="hidden shrink-0 rounded-full border border-brand-line px-2 py-0.5 font-sans text-[0.65rem] font-bold tracking-wide text-brand-primary uppercase sm:inline">
+              Vista ilustrativa
+            </span>
+          </div>
+          <div className="p-4 sm:p-6">
           <AnimatePresence initial={false} mode="wait">
             <motion.div
               key={activeTabId}
               id={`showcase-panel-${activeTabId}`}
               role="tabpanel"
               aria-labelledby={`showcase-tab-${activeTabId}`}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.19, 1, 0.22, 1] }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8, filter: "blur(3px)" }}
+              transition={{ duration: 0.3, ease: [0.19, 1, 0.22, 1] }}
             >
               {activeTabId === "workshops" && <WorkshopsPreview />}
               {activeTabId === "qr-pass" && <QrPassPreview />}
@@ -587,6 +619,7 @@ export function PlatformShowcase() {
               {activeTabId === "profile" && <ProfilePreview />}
             </motion.div>
           </AnimatePresence>
+          </div>
         </div>
       </div>
       </section>

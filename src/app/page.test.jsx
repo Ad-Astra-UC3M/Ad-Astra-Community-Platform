@@ -34,3 +34,21 @@ test("la portada incluye recorrido interactivo, pilares gestionados, pasos orbit
   assert.match(html, /Muchas caras\. Un mismo universo\./);
   assert.match(html, /Empieza con tu correo UC3M/);
 });
+
+test("la portada presenta los tres proyectos reales de la asociación con láminas conceptuales etiquetadas", () => {
+  const html = renderToStaticMarkup(<CommunityLanding />);
+  for (const name of ["SAT SIGMA", "JET ENGINE", "ASCEND A4"]) assert.match(html, new RegExp(name));
+  assert.doesNotMatch(html, /Rocket A4/i);
+  assert.equal(html.match(/Visual conceptual/gi)?.length >= 4, true);
+  assert.match(html, /aria-labelledby="manifesto-heading"/);
+  assert.match(html, /class="astra-scroll-words/);
+  assert.match(html, /aria-label="Tu recorrido en Comunidad"/);
+});
+
+test("ninguna entrada de la portada deja contenido oculto en el HTML del servidor", () => {
+  const html = renderToStaticMarkup(<CommunityLanding />);
+  // Las entradas del hero son animaciones CSS bajo `motion-safe:`; el HTML inicial no fija opacidades nulas.
+  assert.doesNotMatch(html, /style="[^"]*opacity:\s*0[;"]/);
+  assert.doesNotMatch(html, /class="[^"]*(?<!motion-safe:)\banimate-\[astra-rise/);
+  assert.match(html, /motion-safe:animate-\[astra-rise_0\.8s_var\(--ease-astra\)_both\]/);
+});
