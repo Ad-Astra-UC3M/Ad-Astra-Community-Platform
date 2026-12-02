@@ -62,7 +62,16 @@ test("TextSpanWrapper2 soporta animateOnViewport para revelar titulares al entra
   assert.match(html, /class="[^"]*\btext-2xl\b/);
   assert.match(html, /aria-label="Todo en un mismo espacio"/);
   assert.match(html, /<span class="sr-only[^"]*">Todo en un mismo espacio<\/span>/);
-  assert.match(html, /motion-safe:translate-y-full/);
+  // El HTML del servidor deja el titular visible: la entrada en viewport la anima WAAPI ya en cliente.
+  assert.doesNotMatch(html, /motion-safe:translate-y-full/);
+  assert.match(html, /data-entrance-glyph="true"/);
   assert.match(html, /motion-reduce:translate-y-0/);
   assert.match(html, /print:translate-y-0/);
+});
+
+test("TextSpanWrapper2 nunca serializa una capa primaria oculta o desplazada", () => {
+  for (const props of [{ animateOnLoad: true }, { animateOnViewport: true }, {}]) {
+    const html = renderToStaticMarkup(<TextSpanWrapper2 {...props}>Comunidad visible sin JavaScript</TextSpanWrapper2>);
+    assert.doesNotMatch(html, /motion-safe:translate-y-full|opacity-0|opacity:0/);
+  }
 });

@@ -8,7 +8,7 @@
 
 import { AnimateIcon } from "@animate-ui/react/icons";
 import { Bookmark01Icon, Calendar03Icon, CheckmarkCircle02Icon, Location01Icon, Shield01Icon } from "@hugeicons/core-free-icons";
-import { AnimatePresence, MotionConfig, motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import AnimatedWordmark from "../../institutional/components/brand/AnimatedWordmark";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
@@ -103,7 +103,7 @@ function WorkshopsPreview() {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center">
       <div className="grid gap-3">
-        <p className="font-serif text-sm font-bold tracking-wide text-brand-primary uppercase">
+        <p className="font-serif text-sm font-bold text-brand-primary uppercase">
           Organización por aforo real
         </p>
         <h3 className="text-2xl text-brand-ink">Elige tu franja horaria y cambia si te surge clase</h3>
@@ -121,7 +121,7 @@ function WorkshopsPreview() {
                 aria-pressed={active}
                 onClick={() => setSelectedShiftId(shift.id)}
                 className={
-                  "flex w-full cursor-pointer items-start justify-between gap-3 rounded-lg border p-3.5 text-left transition-all duration-200 ease-astra " +
+                  "flex w-full cursor-pointer flex-col items-start justify-between gap-3 rounded-lg border p-3.5 text-left transition-colors duration-200 ease-astra sm:flex-row " +
                   (active
                     ? "border-brand-primary bg-brand-surface shadow-xs ring-2 ring-brand-primary/20"
                     : "border-brand-line bg-brand-surface/75 hover:border-brand-primary hover:bg-brand-surface")
@@ -150,7 +150,7 @@ function WorkshopsPreview() {
 
       <div className="grid gap-4 rounded-lg border border-brand-line bg-brand-surface p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-line/70 pb-3">
-          <span className="inline-flex items-center gap-2 font-sans text-xs font-bold tracking-wide text-brand-primary uppercase">
+          <span className="inline-flex items-center gap-2 font-sans text-xs font-bold text-brand-primary uppercase">
             <PortalIcon icon={Calendar03Icon} size={15} />
             Estado ilustrativo de plaza
           </span>
@@ -174,7 +174,8 @@ function WorkshopsPreview() {
             <motion.div
               className="h-full rounded-full bg-brand-primary"
               initial={false}
-              animate={{ width: `${fillPercent}%` }}
+              animate={{ scaleX: fillPercent / 100 }}
+              style={{ transformOrigin: "left" }}
               transition={{ duration: 0.35, ease: [0.19, 1, 0.22, 1] }}
             />
           </div>
@@ -188,44 +189,24 @@ function WorkshopsPreview() {
 }
 
 /**
- * Vista previa interactiva de la tarjeta QR personal con inclinación suave al puntero y verificación simulada.
- * @returns Bloque explicativo junto a credencial QR interactiva.
+ * Vista previa de la tarjeta QR personal con lectura en puerta simulada. La credencial lleva el logotipo, así que
+ * se mantiene plana: el manual de identidad no admite inclinaciones, brillos ni 3D sobre la marca.
+ * @returns Bloque explicativo junto a la credencial QR de ejemplo.
  */
 function QrPassPreview() {
   const prefersReducedMotion = useReducedMotion();
   const [validated, setValidated] = useState(false);
-  const rotateX = useSpring(useMotionValue(0), { stiffness: 220, damping: 24 });
-  const rotateY = useSpring(useMotionValue(0), { stiffness: 220, damping: 24 });
-
-  /**
-   * Calcula la inclinación suave de la credencial en función de la posición del puntero.
-   * @param event Evento de movimiento sobre la tarjeta.
-   */
-  function handlePointerMove(event) {
-    if (prefersReducedMotion) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const xRatio = (event.clientX - rect.left) / rect.width - 0.5;
-    const yRatio = (event.clientY - rect.top) / rect.height - 0.5;
-    rotateX.set(-yRatio * 7);
-    rotateY.set(xRatio * 7);
-  }
-
-  /** Restablece la tarjeta a su plano frontal al salir el puntero. */
-  function handlePointerLeave() {
-    rotateX.set(0);
-    rotateY.set(0);
-  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
       <div className="grid gap-3">
-        <p className="font-serif text-sm font-bold tracking-wide text-brand-primary uppercase">
-          Acreditación criptográfica personal
+        <p className="font-serif text-sm font-bold text-brand-primary">
+          Tu pase personal
         </p>
         <h3 className="text-2xl text-brand-ink">Una sola tarjeta para todas tus actividades</h3>
         <p className="text-[1.02rem] leading-relaxed text-brand-ink/90">
-          Cada miembro dispone de un pase digital firmado y versionado. Al llegar al aula o laboratorio, el
-          equipo de asistencia lo escanea en segundos sin listas en papel y puedes reemitirlo si pierdes el acceso.
+          Tu tarjeta te acompaña a cada actividad. Al llegar al aula o laboratorio, enseña el QR al equipo de
+          asistencia. Puedes guardarla, imprimirla o renovarla desde tu cuenta.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
@@ -235,26 +216,18 @@ function QrPassPreview() {
           >
             {validated ? "Restablecer simulación" : "Simular lectura en puerta"}
           </button>
-          <span className="font-sans text-xs font-semibold text-brand-ink/80">
-            Mueve el puntero sobre la credencial para ver el efecto 3D.
-          </span>
         </div>
       </div>
 
       <div className="grid justify-items-center">
-        <motion.div
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-          style={prefersReducedMotion ? undefined : { rotateX, rotateY, transformPerspective: 900 }}
-          className="relative grid w-full max-w-sm overflow-hidden rounded-xl border-2 border-brand-ink bg-brand-ink p-5 text-brand-surface shadow-md"
-        >
+        <div className="relative grid w-full max-w-sm overflow-hidden rounded-lg border-2 border-brand-ink bg-brand-ink p-5 text-brand-surface">
           <div className="flex items-center justify-between gap-2 border-b border-brand-surface/20 pb-3">
-            <span className="inline-flex items-center gap-1.5 font-display text-xs tracking-wide uppercase">
+            <span className="inline-flex items-center gap-1.5 font-display text-xs uppercase">
               <span>Comunidad</span>
               <AnimatedWordmark inline ariaLabel="Ad Astra" className="h-[0.95em] text-brand-surface" />
             </span>
-            <span className="rounded-full bg-brand-accent px-2.5 py-0.5 font-sans text-xs font-bold text-brand-ink">
-              HS256 · v1
+            <span className="rounded-sm bg-brand-accent px-2.5 py-0.5 font-sans text-xs font-bold text-brand-ink">
+              Personal
             </span>
           </div>
           <div className="grid justify-items-center gap-3 py-5">
@@ -283,7 +256,7 @@ function QrPassPreview() {
                   className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent px-3 py-1 font-sans text-xs font-bold text-brand-ink"
                 >
                   <PortalIcon icon={CheckmarkCircle02Icon} size={15} />
-                  Asistencia validada · firma verificada
+                  Asistencia validada
                 </motion.p>
               ) : (
                 <motion.p
@@ -294,12 +267,12 @@ function QrPassPreview() {
                   transition={{ duration: 0.22 }}
                   className="font-sans text-xs text-brand-soft"
                 >
-                  Pase listo para escanear o imprimir · versión vigente
+                  Pase listo para escanear o imprimir
                 </motion.p>
               )}
             </AnimatePresence>
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );
@@ -325,7 +298,7 @@ function OpportunitiesPreview() {
   return (
     <div className="grid gap-4">
       <div className="grid gap-1.5">
-        <p className="font-serif text-sm font-bold tracking-wide text-brand-primary uppercase">
+        <p className="font-serif text-sm font-bold text-brand-primary uppercase">
           Oportunidades filtradas sin ruido
         </p>
         <h3 className="text-2xl text-brand-ink">
@@ -391,7 +364,7 @@ function ProfilePreview() {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
       <div className="grid gap-3">
-        <p className="font-serif text-sm font-bold tracking-wide text-brand-primary uppercase">
+        <p className="font-serif text-sm font-bold text-brand-primary uppercase">
           Tu perfil, siempre bajo tu control
         </p>
         <h3 className="text-2xl text-brand-ink">Muestra tus intereses técnicos cuando tú decidas</h3>
@@ -446,13 +419,13 @@ function ProfilePreview() {
             aria-label="Autorización de difusión para empresas"
             onClick={() => setShareEnabled((value) => !value)}
             className={
-              "relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition-colors " +
+              "relative inline-flex h-11 w-14 shrink-0 cursor-pointer items-center rounded-full border transition-colors " +
               (shareEnabled ? "border-brand-primary bg-brand-primary" : "border-brand-control bg-brand-panel")
             }
           >
             <span
               className={
-                "inline-block size-5 rounded-full bg-brand-surface shadow-xs transition-transform duration-200 motion-reduce:transition-none " +
+                "inline-block size-7 rounded-full bg-brand-surface shadow-xs transition-transform duration-200 motion-reduce:transition-none " +
                 (shareEnabled ? "translate-x-6" : "translate-x-1")
               }
             />
@@ -471,7 +444,8 @@ function ProfilePreview() {
 export function PlatformShowcase() {
   const prefersReducedMotion = useReducedMotion();
   const [activeTabId, setActiveTabId] = useState(showcaseTabs[0].id);
-  const activeTab = showcaseTabs.find((tab) => tab.id === activeTabId) ?? showcaseTabs[0];
+  const activeIndex = Math.max(0, showcaseTabs.findIndex((tab) => tab.id === activeTabId));
+  const activeTab = showcaseTabs[activeIndex];
 
   /**
    * Gestiona la navegación por teclado (`ArrowLeft`, `ArrowRight`, `Home`, `End`) en el `tablist`.
@@ -495,7 +469,7 @@ export function PlatformShowcase() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section aria-labelledby="showcase-heading" className="grid min-w-0 gap-5">
+      <section id="platform-tour" aria-labelledby="showcase-heading" className="grid min-w-0 scroll-mt-28 gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-line pb-4">
         <div className="grid gap-2">
           <span className={accentRibbonBaseClassName + " px-3 py-1 text-[0.72rem]"}>
@@ -548,7 +522,7 @@ export function PlatformShowcase() {
                       transition={
                         prefersReducedMotion
                           ? { duration: 0 }
-                          : { type: "spring", stiffness: 360, damping: 32 }
+                          : { duration: 0.28, ease: [0.19, 1, 0.22, 1] }
                       }
                       aria-hidden="true"
                       className="absolute inset-0 bg-brand-ink"
@@ -574,32 +548,13 @@ export function PlatformShowcase() {
           })}
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-lg border border-brand-line bg-brand-surface/85 shadow-[0_24px_50px_-34px_rgb(47_51_103/0.55)]">
-          {/* Barra de ventana decorativa: sitúa cada vista en la ruta real del portal. */}
-          <div aria-hidden="true" className="flex min-w-0 items-center gap-3 border-b border-brand-line/70 bg-brand-surface px-3 py-2 sm:px-4">
-            <span className="flex shrink-0 gap-1.5">
-              <span className="size-2 rounded-full bg-brand-accent" />
-              <span className="size-2 rounded-full bg-brand-secondary" />
-              <span className="size-2 rounded-full bg-brand-soft" />
+        <div className="mt-4 overflow-hidden rounded-lg border border-brand-line bg-brand-surface">
+          {/* Cabecera del panel: nombra la ruta real del portal que ilustra cada vista. */}
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-brand-line/70 px-3 py-2 font-sans text-xs sm:px-4">
+            <span className="min-w-0 truncate text-brand-ink/75">
+              Comunidad <span className="text-brand-primary">{activeTab.path}</span>
             </span>
-            <span className="min-w-0 flex-1 truncate rounded-sm bg-brand-panel px-2.5 py-0.5 font-sans text-xs text-brand-ink/75">
-              comunidad
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={activeTab.path}
-                  className="inline-block text-brand-primary"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18 }}
-                >
-                  {activeTab.path}
-                </motion.span>
-              </AnimatePresence>
-            </span>
-            <span className="hidden shrink-0 rounded-full border border-brand-line px-2 py-0.5 font-sans text-[0.65rem] font-bold tracking-wide text-brand-primary uppercase sm:inline">
-              Vista ilustrativa
-            </span>
+            <span className="text-brand-ink/75">Vista ilustrativa · no realiza reservas</span>
           </div>
           <div className="p-4 sm:p-6">
           <AnimatePresence initial={false} mode="wait">
@@ -608,10 +563,10 @@ export function PlatformShowcase() {
               id={`showcase-panel-${activeTabId}`}
               role="tabpanel"
               aria-labelledby={`showcase-tab-${activeTabId}`}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12, filter: "blur(4px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8, filter: "blur(3px)" }}
-              transition={{ duration: 0.3, ease: [0.19, 1, 0.22, 1] }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.19, 1, 0.22, 1] }}
             >
               {activeTabId === "workshops" && <WorkshopsPreview />}
               {activeTabId === "qr-pass" && <QrPassPreview />}
@@ -621,6 +576,35 @@ export function PlatformShowcase() {
           </AnimatePresence>
           </div>
         </div>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span aria-live="polite" className="shrink-0 font-sans text-xs font-semibold tabular-nums text-brand-ink">
+              {String(activeIndex + 1).padStart(2, "0")} <span className="text-brand-primary">/ {String(showcaseTabs.length).padStart(2, "0")}</span>
+            </span>
+            <div aria-hidden="true" className="h-0.5 w-16 overflow-hidden rounded-full bg-brand-line/50 sm:w-24">
+              <motion.div
+                initial={false}
+                animate={{ scaleX: (activeIndex + 1) / showcaseTabs.length }}
+                style={{ transformOrigin: "left" }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: [0.19, 1, 0.22, 1] }}
+                className="h-full w-full bg-brand-primary"
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTabId(showcaseTabs[(activeIndex + 1) % showcaseTabs.length].id)}
+            className="group flex min-h-11 cursor-pointer items-center gap-2 rounded-sm px-2 font-sans text-sm font-semibold text-brand-primary transition-colors hover:bg-brand-surface hover:text-brand-ink"
+          >
+            Siguiente módulo
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" className="transition-transform duration-200 motion-safe:group-hover:translate-x-1">
+              <path d="M4 12h16m-6-6 6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+        <noscript>
+          <p className="mt-3 text-sm">Para explorar las demás vistas de este recorrido, activa JavaScript.</p>
+        </noscript>
       </div>
       </section>
     </MotionConfig>

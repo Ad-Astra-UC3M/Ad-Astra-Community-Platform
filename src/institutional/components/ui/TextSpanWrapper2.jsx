@@ -5,7 +5,7 @@
  * Acepta tamaños de texto personalizados por el llamador mediante `className` y conserva lectura accesible.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * Convierte nodos de texto simples, numéricos o arrays anidados de React en una sola cadena plana sin comas.
@@ -56,62 +56,71 @@ export default function TextSpanWrapper2({
   ...headingProps
 }) {
   const headingRef = useRef(null);
-  // La entrada al cargar es CSS pura; solo la revelación en viewport necesita estado e IntersectionObserver.
+  // La entrada al cargar es CSS pura. La de viewport usa WAAPI sobre glifos ya visibles en SSR: sin JavaScript,
+  // tras cancelar o con un salto de scroll, el titular nunca queda desplazado fuera de su ranura.
   const shouldAnimateEntrance = animateOnViewport && !animateOnLoad;
-  const [hasRevealed, setHasRevealed] = useState(!shouldAnimateEntrance);
 
   useEffect(() => {
-    if (!shouldAnimateEntrance || hasRevealed) return undefined;
-
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
-      setHasRevealed(true);
-      return undefined;
-    }
-
-    if (!("IntersectionObserver" in window)) {
-      const frameId = window.requestAnimationFrame(() => {
-        setHasRevealed(true);
-      });
-      return () => window.cancelAnimationFrame(frameId);
-    }
-
     const node = headingRef.current;
-    if (!node) return undefined;
+    const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!shouldAnimateEntrance || !node || motionPreference?.matches) return undefined;
 
-    const revealIfReached = () => {
-      const rect = node.getBoundingClientRect();
-      if (rect.top <= window.innerHeight + 120) {
-        setHasRevealed(true);
-        return true;
-      }
-      return false;
-    };
+    const animations = [];
+    let observer;
+    let played = false;
 
-    if (revealIfReached()) return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 120)) {
-          setHasRevealed(true);
-          cleanup();
-        }
-      },
-      { threshold: 0.01, rootMargin: "0px 0px 120px 0px" },
-    );
-
-    const onScroll = () => {
-      if (revealIfReached()) cleanup();
-    };
-
-    const cleanup = () => {
-      observer.disconnect();
+    const stopObserving = () => {
+      observer?.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
 
-    observer.observe(node);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return cleanup;
-  }, [hasRevealed, shouldAnimateEntrance]);
+    const playEntrance = () => {
+      if (played) return;
+      played = true;
+      stopObserving();
+      node.querySelectorAll('[data-entrance-glyph="true"]').forEach((glyph, index) => {
+        if (typeof glyph.animate !== "function") return;
+        animations.push(
+          glyph.animate([{ transform: "translateY(35%)" }, { transform: "translateY(0)" }], {
+            duration: 360,
+            delay: Math.min(index * 10, 200),
+            easing: "cubic-bezier(0.19, 1, 0.22, 1)",
+          }),
+        );
+      });
+    };
+
+    // Un titular que ya está en pantalla al montar no se anima: evita el salto visible tras la hidratación.
+    const isAlreadyVisible = node.getBoundingClientRect().top < window.innerHeight;
+
+    function onScroll() {
+      if (node.getBoundingClientRect().top <= window.innerHeight + 120) playEntrance();
+    }
+
+    if (!isAlreadyVisible && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) playEntrance();
+        },
+        { threshold: 0.01, rootMargin: "0px 0px 120px 0px" },
+      );
+      observer.observe(node);
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
+
+    const stopMotion = () => {
+      if (!motionPreference?.matches) return;
+      stopObserving();
+      animations.forEach((animation) => animation.cancel());
+    };
+    motionPreference?.addEventListener?.("change", stopMotion);
+
+    return () => {
+      stopObserving();
+      animations.forEach((animation) => animation.cancel());
+      motionPreference?.removeEventListener?.("change", stopMotion);
+    };
+  }, [shouldAnimateEntrance]);
 
   const text = flattenText(children);
   const segmenter =
@@ -152,12 +161,9 @@ export default function TextSpanWrapper2({
   const layerClasses =
     "block h-full overflow-clip transition-transform duration-300 ease-astra motion-reduce:transition-none";
 
-  const revealClasses =
-    shouldAnimateEntrance && !hasRevealed
-      ? "motion-safe:translate-y-full"
-      : animateOnLoad
-        ? "translate-y-0 motion-safe:animate-[astra-letter-up_0.75s_var(--ease-astra)_backwards]"
-        : "translate-y-0";
+  const revealClasses = animateOnLoad
+    ? "translate-y-0 motion-safe:animate-[astra-letter-up_0.75s_var(--ease-astra)_backwards]"
+    : "translate-y-0";
 
   const resolvedClassName = className || classname;
   const headingClasses =
@@ -195,6 +201,7 @@ export default function TextSpanWrapper2({
                 return (
                   <span key={segment + index} className={letterContainerClasses}>
                     <span
+                      data-entrance-glyph={shouldAnimateEntrance ? "true" : undefined}
                       className={`${layerClasses} ${revealClasses} group-hover:-translate-y-full motion-reduce:translate-y-0 motion-reduce:group-hover:translate-y-0 print:translate-y-0`}
                       style={layerStyle}
                     >
