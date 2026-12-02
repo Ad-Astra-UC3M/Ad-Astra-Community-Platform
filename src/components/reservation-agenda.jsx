@@ -11,14 +11,21 @@ const timeFormat = new Intl.DateTimeFormat("es-ES", {
   timeZone: "Europe/Madrid",
 });
 
-function ReservationDate({ date, upcoming }) {
+/**
+ * Bloque de fecha día/mes de la agenda. Lo reutiliza el catálogo de `/activities` para que la fecha sea el dato que
+ * se lee primero en ambas vistas.
+ * @param props.date Fecha del turno.
+ * @param props.upcoming Destaca la fecha en tinta cuando el turno es próximo.
+ * @returns `<time>` con día y mes.
+ */
+export function ReservationDate({ date, upcoming }) {
   const dateClass = upcoming
-    ? "border-t-4 border-brand-accent bg-brand-ink text-brand-surface"
+    ? "bg-brand-ink text-brand-surface"
     : "border border-brand-line bg-brand-panel text-brand-ink";
 
   return (
     <time
-      className={`grid min-w-[3.75rem] justify-items-center gap-1 rounded-md px-2 py-2.5 leading-tight sm:min-w-[4.5rem] ${dateClass}`}
+      className={`grid min-w-[3.75rem] justify-items-center gap-1 rounded-lg px-2 py-2.5 leading-tight sm:min-w-[4.5rem] ${dateClass}`}
       dateTime={date.toISOString()}
     >
       <span className="sr-only">{portalDateFormat.format(date)}</span>

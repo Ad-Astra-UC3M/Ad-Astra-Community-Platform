@@ -2,7 +2,7 @@
  * @file Ruta /opportunities/[id]. Presenta una oportunidad publicada y permite gestionar su marcador.
  */
 
-import { Briefcase01Icon, Calendar03Icon, Location01Icon, Note01Icon } from "@hugeicons/core-free-icons";
+import { Note01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink } from "../../../components/back-link";
@@ -18,7 +18,6 @@ import {
   portalFeedbackClassName,
   portalMutedPanelClassName,
   PortalIcon,
-  PortalMeta,
 } from "../../../components/portal-ui";
 import AnimatedWordmark from "../../../institutional/components/brand/AnimatedWordmark";
 import TextSpanWrapper2 from "../../../institutional/components/ui/TextSpanWrapper2";
@@ -44,19 +43,11 @@ export default async function OpportunityDetailPage({ params, searchParams }) {
   return (
     <main className={pageClassName}>
       <BackLink href="/opportunities">Volver a oportunidades</BackLink>
-      <PageHeading title={opportunity.title} description={opportunity.organization} />
+      <PageHeading eyebrow={typeLabel} title={opportunity.title} description={opportunity.organization} />
       {message && <p className={portalFeedbackClassName} role="status">{message}</p>}
 
       <div className="grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 content-start gap-6">
-          <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-            <PortalMeta icon={Briefcase01Icon}>{typeLabel}</PortalMeta>
-            {opportunity.location && <PortalMeta icon={Location01Icon}>{opportunity.location}</PortalMeta>}
-            {opportunity.deadlineAt && (
-              <PortalMeta icon={Calendar03Icon}>Hasta el <OpportunityDate date={opportunity.deadlineAt} /></PortalMeta>
-            )}
-          </div>
-
           {opportunity.imageUrl && opportunity.imageAlt && (
             <figure className="overflow-hidden rounded-lg border border-brand-line">
               <img
@@ -72,10 +63,6 @@ export default async function OpportunityDetailPage({ params, searchParams }) {
               Descripción
             </TextSpanWrapper2>
             <p className="whitespace-pre-line [overflow-wrap:anywhere]">{opportunity.description}</p>
-            {opportunity.researchLead && <p><strong>Responsable</strong> · {opportunity.researchLead}</p>}
-            {opportunity.publishedAt && (
-              <p><strong>Publicada</strong> · <OpportunityDate date={opportunity.publishedAt} /></p>
-            )}
           </section>
 
           {opportunity.requirements && (
@@ -134,6 +121,18 @@ export default async function OpportunityDetailPage({ params, searchParams }) {
                 <dd><OpportunityDate date={opportunity.deadlineAt} /></dd>
               </div>
             )}
+            {opportunity.researchLead && (
+              <div className="border-b border-brand-line pb-2">
+                <dt className="font-bold">Responsable</dt>
+                <dd className="[overflow-wrap:anywhere]">{opportunity.researchLead}</dd>
+              </div>
+            )}
+            {opportunity.publishedAt && (
+              <div className="border-b border-brand-line pb-2">
+                <dt className="font-bold">Publicada</dt>
+                <dd><OpportunityDate date={opportunity.publishedAt} /></dd>
+              </div>
+            )}
           </dl>
           <p>
             La solicitud se gestiona fuera de Comunidad{" "}
@@ -152,10 +151,11 @@ export default async function OpportunityDetailPage({ params, searchParams }) {
             )}
             {opportunity.contactEmail && (
               <a
-                className={(opportunity.applicationUrl ? secondaryButtonClass : primaryButtonClass) + " [overflow-wrap:anywhere]"}
+                className={opportunity.applicationUrl ? secondaryButtonClass : primaryButtonClass}
                 href={"mailto:" + opportunity.contactEmail}
+                aria-label={`Contactar por correo (${opportunity.contactEmail})`}
               >
-                Contactar por correo ({opportunity.contactEmail})
+                Contactar por correo
               </a>
             )}
             <OpportunityBookmark
@@ -164,6 +164,11 @@ export default async function OpportunityDetailPage({ params, searchParams }) {
               returnTo={"/opportunities/" + opportunity.id}
             />
           </div>
+          {opportunity.contactEmail && (
+            <p className="text-sm">
+              Correo de contacto: <span className="[overflow-wrap:anywhere]">{opportunity.contactEmail}</span>
+            </p>
+          )}
           <Link href="/bookmarks" className="justify-self-start">Ver mis marcadores</Link>
         </section>
       </div>

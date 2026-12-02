@@ -4,6 +4,7 @@
  */
 
 import { HugeiconsIcon } from "@hugeicons/react";
+import { PortalFigureImage } from "./portal-figure-image";
 
 const panelBaseClassName =
   "grid min-w-0 content-start gap-4 rounded-lg border border-brand-line p-4 sm:p-6";
@@ -131,12 +132,7 @@ export function PortalFigure({ image, caption = image.imageAlt, eager = false, c
   return (
     <figure className={"group/figure overflow-hidden rounded-lg border border-brand-line bg-brand-surface " + className}>
       <div className="overflow-hidden">
-        <img
-          src={image.imageUrl}
-          alt={image.imageAlt}
-          loading={eager ? "eager" : "lazy"}
-          className="aspect-[16/8.2] w-full object-cover transition-transform duration-700 ease-astra motion-safe:group-hover/figure:scale-[1.04] motion-safe:group-hover/card:scale-[1.04]"
-        />
+        <PortalFigureImage image={image} eager={eager} />
       </div>
       <figcaption className="border-t border-brand-line bg-brand-surface px-3 py-2 text-sm text-brand-ink">
         {caption}

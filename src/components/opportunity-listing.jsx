@@ -3,11 +3,10 @@
  * filtros activos ni el estado accesible.
  */
 
-import { Briefcase01Icon, Calendar03Icon, Location01Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, Calendar03Icon, Location01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { removeOpportunityBookmark, saveOpportunityBookmark } from "../app/opportunities/actions";
 import { BookmarkButton } from "./bookmark-button";
-import { secondaryButtonClass } from "./form-styles";
 import { portalDateFormat, PortalIcon, PortalMeta } from "./portal-ui";
 
 export const opportunityTypeLabels = {
@@ -65,15 +64,9 @@ export function OpportunityListing({ opportunity, saved, returnTo }) {
   const href = `/opportunities/${opportunity.id}`;
 
   return (
-    <article className="relative grid min-w-0 gap-4 border-b border-brand-line py-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-5">
-      <div
-        aria-hidden="true"
-        className="hidden size-12 shrink-0 place-items-center rounded-md border border-brand-line bg-brand-panel text-brand-primary sm:grid"
-      >
-        <PortalIcon icon={Briefcase01Icon} size={22} />
-      </div>
+    <article className="relative grid min-w-0 gap-3 border-b border-brand-line py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
       <div className="grid min-w-0 gap-1.5">
-        <p className="w-fit rounded-sm border border-brand-line bg-brand-panel px-2.5 py-0.5 text-sm font-bold">
+        <p className="w-fit rounded-sm bg-brand-soft/45 px-2 py-0.5 text-sm font-bold">
           {opportunityTypeLabels[opportunity.type]}{archived && " · Cerrada"}
         </p>
         <h2 className="font-serif text-[1.35rem] leading-tight font-bold normal-case">
@@ -83,18 +76,26 @@ export function OpportunityListing({ opportunity, saved, returnTo }) {
             </Link>
           )}
         </h2>
-        <div className="flex flex-wrap items-start gap-x-4 gap-y-1 [overflow-wrap:anywhere]">
-          <span>{opportunity.organization}</span>
-          {opportunity.location && <PortalMeta icon={Location01Icon}>{opportunity.location}</PortalMeta>}
-          {opportunity.workModality && <span>{opportunity.workModality}</span>}
+        <p className="font-bold text-brand-ink/85 [overflow-wrap:anywhere]">{opportunity.organization}</p>
+        <div className="flex flex-wrap items-start gap-x-5 gap-y-1 text-[0.95rem] [overflow-wrap:anywhere]">
+          {(opportunity.location || opportunity.workModality) && (
+            <PortalMeta icon={Location01Icon}>
+              {[opportunity.location, opportunity.workModality].filter(Boolean).join(" · ")}
+            </PortalMeta>
+          )}
           {opportunity.deadlineAt && (
             <PortalMeta icon={Calendar03Icon}>Hasta el <OpportunityDate date={opportunity.deadlineAt} /></PortalMeta>
           )}
         </div>
         {archived && <p>Esta oportunidad ya no admite solicitudes.</p>}
       </div>
-      <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-        {!archived && <Link href={href} className={secondaryButtonClass}>Ver detalle</Link>}
+      <div className="flex items-center gap-3 sm:justify-end">
+        {!archived && (
+          <Link href={href} className="inline-flex min-h-11 items-center gap-1.5 font-bold whitespace-nowrap text-brand-primary">
+            Ver detalle
+            <PortalIcon icon={ArrowRight01Icon} size={16} />
+          </Link>
+        )}
         <OpportunityBookmark opportunity={opportunity} saved={saved} returnTo={returnTo} />
       </div>
     </article>

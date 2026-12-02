@@ -19,7 +19,6 @@ import {
   PortalMeta,
 } from "../../../components/portal-ui";
 import { PendingSubmitButton } from "../../../components/pending-submit-button";
-import AnimatedWordmark from "../../../institutional/components/brand/AnimatedWordmark";
 import TextSpanWrapper2 from "../../../institutional/components/ui/TextSpanWrapper2";
 import { getMyVisibleActivity } from "../../../server/activities/portal";
 import { ShiftSchedule } from "../shift-schedule";
@@ -51,15 +50,12 @@ function ShiftCard({ shift, reserve, singleShift, now }) {
   const occupiedPercent = showMeter ? Math.round(((shift.capacity - shift.available) / shift.capacity) * 100) : 0;
 
   return (
-    <article className="grid min-w-0 items-center gap-3 rounded-md border border-brand-line bg-brand-surface p-4">
+    <article className="grid min-w-0 items-center gap-3 rounded-lg border border-brand-line bg-brand-surface p-4">
       <div className="grid min-w-0 gap-2">
-        <h3 className="inline-block w-fit bg-brand-soft/45 px-3 py-0.5 font-serif text-lg leading-tight font-bold text-brand-ink [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">
-          {shift.name}
-        </h3>
-        {singleShift && (
-          <p className="text-sm font-bold text-brand-primary">
-            Turno único seleccionado automáticamente
-          </p>
+        {singleShift ? (
+          <p className="text-sm text-brand-ink/80">Turno único seleccionado automáticamente</p>
+        ) : (
+          <h3 className="font-serif text-lg leading-tight font-bold text-brand-ink">{shift.name}</h3>
         )}
         <ShiftSchedule startsAt={shift.startsAt} endsAt={shift.endsAt} />
         {shift.locationOverride && (
@@ -140,21 +136,7 @@ export default async function ActivityPage({ params, searchParams }) {
                 />
               ))}
             </section>
-          ) : (
-            <PortalFigure
-              image={{
-                imageUrl: "/brand/ascend-a4-concept-blueprint.webp",
-                imageAlt: "Representación conceptual aeroespacial del proyecto",
-              }}
-              caption={
-                <>
-                  <AnimatedWordmark inline ariaLabel="Ad Astra" className="me-1 h-[0.8em] align-[-0.05em]" />{" "}
-                  UC3M · Visual técnico
-                </>
-              }
-              eager
-            />
-          )}
+          ) : null}
           <section aria-labelledby="about-activity-heading" className="grid min-w-0 gap-3">
             <TextSpanWrapper2
               as="h2"
@@ -167,7 +149,7 @@ export default async function ActivityPage({ params, searchParams }) {
           </section>
         </div>
 
-        <section className={portalBlueprintPanelClassName + " gap-4"} aria-labelledby="turnos">
+        <section className={portalBlueprintPanelClassName + " gap-4 max-lg:order-first"} aria-labelledby="turnos">
           <h2 id="turnos" className="flex items-center gap-2 border-b border-brand-line pb-2.5 text-xl">
             <PortalIcon icon={Calendar03Icon} className="text-brand-ink" size={21} />
             <TextSpanWrapper2 as="span" className="min-w-0">
@@ -175,7 +157,7 @@ export default async function ActivityPage({ params, searchParams }) {
             </TextSpanWrapper2>
           </h2>
           {activity.shifts.length === 0 ? (
-            <p className="rounded-md border border-brand-line bg-brand-surface p-4">
+            <p className="rounded-lg border border-brand-line bg-brand-surface p-4">
               Esta actividad todavía no tiene turnos publicados.
             </p>
           ) : (
