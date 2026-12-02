@@ -5,15 +5,16 @@
  * enlace nativo al recorrido del portal. Está separada del logotipo, como pide el manual de identidad.
  */
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 
 /**
  * Traza la órbita sobre la foto y ofrece el salto al recorrido interactivo. El dibujo es visible en SSR y sin
- * JavaScript (`initial={false}`); en cliente gira 18° hasta su posición una vez y nunca vuelve a moverse.
+ * JavaScript (`initial={false}`); en cliente gira 18° hasta su posición una vez y nunca vuelve a moverse. Con
+ * movimiento reducido lo detiene `AppMotion` (`MotionConfig reducedMotion="user"`): leer `useReducedMotion` aquí
+ * hacía que servidor y cliente pintaran atributos distintos y React avisaba de un desajuste de hidratación.
  * @returns Superposición geométrica decorativa y enlace contextual a `#platform-tour`.
  */
 export function HeroOrbit() {
-  const reducedMotion = useReducedMotion();
   return (
     <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden md:[clip-path:polygon(var(--diagonal)_0,100%_0,100%_100%,0_100%)]">
       <svg
@@ -25,7 +26,7 @@ export function HeroOrbit() {
       >
         <motion.g
           initial={false}
-          animate={reducedMotion ? undefined : { rotate: [-18, 0] }}
+          animate={{ rotate: [-18, 0] }}
           transition={{ duration: 1.1, delay: 0.3, ease: [0.19, 1, 0.22, 1] }}
           style={{ transformOrigin: "250px 250px" }}
         >
