@@ -7,6 +7,7 @@ import { Navbar, Footer } from "../components/original-layout";
 import { CommunityBottomNav } from "../institutional/components/layout/CommunityBottomNav";
 import { currentUser } from "../server/auth/access";
 import { buildOwnAvatarUrl } from "../server/profiles/avatar-validation";
+import { AppMotion } from "../components/app-motion";
 import "./globals.css";
 
 export const metadata = {
@@ -22,7 +23,8 @@ const bottomNavScrollClassName = "scroll-pb-[calc(4.5rem+env(safe-area-inset-bot
 /**
  * Al renderizar el layout, Next.js ejecuta este Server Component. Usa currentUser para que Navbar muestre la
  * navegación de la sesión y el menú de cuenta, y monta la barra inferior móvil después del pie para respetar el
- * orden de tabulación. App Router puede conservar el layout al navegar entre páginas que lo comparten.
+ * orden de tabulación. `AppMotion` comparte la preferencia de movimiento reducido con todas las animaciones.
+ * App Router puede conservar el layout al navegar entre páginas que lo comparten.
  *
  * @param props.children - Contenido de la ruta que Next.js inserta en el layout.
  * @returns Documento HTML con navegación, contenido, pie y, con sesión, accesos rápidos móviles.
@@ -39,6 +41,7 @@ export default async function RootLayout({ children }) {
       <body
         className={`bg-brand-surface pt-24 font-serif text-brand-ink print:pt-0 print:pb-0${user ? bottomNavBodyClassName : ""}`}
       >
+        <AppMotion>
         <a
           className="fixed top-3 left-6 z-[1000] -translate-y-[200%] bg-brand-surface px-4 py-2.5 text-brand-primary underline underline-offset-4 focus:translate-y-0 print:hidden"
           href="#main-content"
@@ -53,6 +56,7 @@ export default async function RootLayout({ children }) {
           <Footer />
         </div>
         {user && <CommunityBottomNav />}
+        </AppMotion>
       </body>
     </html>
   );

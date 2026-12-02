@@ -7,7 +7,8 @@ import { DocumentAttachmentIcon, SecurityCheckIcon } from "@hugeicons/core-free-
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { BackLink } from "../../../components/back-link";
-import { inputClass, primaryButtonClass, secondaryButtonClass } from "../../../components/form-styles";
+import { ConfirmSubmitButton } from "../../../components/confirm-submit-button";
+import { dangerButtonClass, inputClass, primaryButtonClass, secondaryButtonClass } from "../../../components/form-styles";
 import { PageHeading, pageClassName } from "../../../components/page-layout";
 import { OrbitalMotif, portalAlertClassName, portalFeedbackClassName, portalPanelClassName } from "../../../components/portal-ui";
 import TextSpanWrapper2 from "../../../institutional/components/ui/TextSpanWrapper2";
@@ -55,7 +56,6 @@ function formatDateTime(timestamp) {
   return dateTimeFormat.format(new Date(timestamp));
 }
 
-const codeClass = "rounded bg-brand-panel px-1.5 py-0.5 font-mono text-[0.9em]";
 
 /**
  * Next.js ejecuta este Server Component para leer getMyPrivacySettings. Sus formularios
@@ -67,6 +67,17 @@ const codeClass = "rounded bg-brand-panel px-1.5 py-0.5 font-mono text-[0.9em]";
  * @returns Vista de privacidad en JSX con estado de difusión, historial y solicitud actual o
  *   formulario de alta.
  */
+
+/**
+ * Traduce el identificador interno de la versión del texto de autorización a lenguaje llano.
+ * @param policyVersion Identificador como `talent-diffusion-v1`.
+ * @returns Texto como «Versión 1», o el identificador si no sigue ese formato.
+ */
+function policyVersionLabel(policyVersion) {
+  const match = /v(\d+)$/.exec(policyVersion ?? "");
+  return match ? `Versión ${match[1]}` : policyVersion;
+}
+
 export default async function ProfilePrivacyPage({ searchParams }) {
   const [{ dissemination, deletionRequest }, resolvedParams] = await Promise.all([
     getMyPrivacySettings(),
@@ -114,49 +125,44 @@ export default async function ProfilePrivacyPage({ searchParams }) {
               Decisión de difusión profesional
             </TextSpanWrapper2>
           </h2>
-          <p
-            className={
-              "inline-block w-fit rounded-sm border px-3 py-1 text-sm font-bold " +
-              (dissemination.granted
-                ? "border-brand-primary/30 bg-brand-soft/40 text-brand-ink"
-                : "border-[#b79b30] bg-brand-accent text-brand-ink")
-            }
-          >
-            <span className="sr-only">Estado actual: </span>
-            {disseminationLabel}
+          <p className="text-[1.1rem]">
+            Ahora mismo: <strong>{disseminationLabel}</strong>
           </p>
-
-          <dl className="grid gap-3">
-            <div className="border-b border-brand-line pb-2">
-              <dt className="font-bold">Versión de política</dt>
-              <dd><code className={codeClass}>{dissemination.policyVersion}</code></dd>
-            </div>
-            <div className="border-b border-brand-line pb-2">
-              <dt className="font-bold">Finalidad</dt>
-              <dd>
-                Difusión interna y futura de talento (<code className={codeClass}>{dissemination.purpose}</code>)
-              </dd>
-            </div>
-          </dl>
 
           <p className={portalFeedbackClassName}>
             En esta fase del portal no están habilitadas las exportaciones ni el acceso de empresas externas. Negarte o retirar tu decisión no bloquea el uso del portal ni borra tu perfil de talento.
           </p>
+
+          <details className="text-sm">
+            <summary className="flex min-h-11 w-fit cursor-pointer items-center font-bold text-brand-primary">
+              Detalles de la autorización
+            </summary>
+            <dl className="grid gap-2 pt-1">
+              <div>
+                <dt className="inline font-bold">Versión del texto: </dt>
+                <dd className="inline">{policyVersionLabel(dissemination.policyVersion)}</dd>
+              </div>
+              <div>
+                <dt className="inline font-bold">Finalidad: </dt>
+                <dd className="inline">difusión interna y futura de tu perfil de talento.</dd>
+              </div>
+            </dl>
+          </details>
 
           <div className="flex flex-wrap items-center gap-3">
             {!dissemination.granted ? (
               <>
                 <form action={updateDisseminationAction}>
                   <input type="hidden" name="granted" value="true" />
-                  <button type="submit" className={primaryButtonClass}>
-                    Autorizar difusión profesional
+                  <button type="submit" className={primaryButtonClass} aria-label="Autorizar difusión profesional">
+                    Autorizar
                   </button>
                 </form>
                 {dissemination.history.length === 0 && (
                   <form action={updateDisseminationAction}>
                     <input type="hidden" name="granted" value="false" />
-                    <button type="submit" className={secondaryButtonClass}>
-                      Registrar que no autorizo
+                    <button type="submit" className={secondaryButtonClass} aria-label="Registrar que no autorizo">
+                      No autorizo
                     </button>
                   </form>
                 )}
@@ -164,8 +170,8 @@ export default async function ProfilePrivacyPage({ searchParams }) {
             ) : (
               <form action={updateDisseminationAction}>
                 <input type="hidden" name="granted" value="false" />
-                <button type="submit" className={secondaryButtonClass}>
-                  Retirar autorización de difusión
+                <button type="submit" className={secondaryButtonClass} aria-label="Retirar autorización de difusión">
+                  Retirar autorización
                 </button>
               </form>
             )}
@@ -179,8 +185,8 @@ export default async function ProfilePrivacyPage({ searchParams }) {
               <ul className="grid list-disc gap-2 pl-5">
                 {dissemination.history.map((entry) => (
                   <li key={entry.id}>
-                    <strong>{entry.granted ? "Autorizada" : "No autorizada / retirada"}</strong> · versión{" "}
-                    <code className={codeClass}>{entry.policyVersion}</code> ·{" "}
+                    <strong>{entry.granted ? "Autorizada" : "No autorizada / retirada"}</strong> ·{" "}
+                    {policyVersionLabel(entry.policyVersion).toLowerCase()} ·{" "}
                     <time dateTime={new Date(entry.decidedAt).toISOString()}>
                       {formatDateTime(entry.decidedAt)}
                     </time>
@@ -206,8 +212,7 @@ export default async function ProfilePrivacyPage({ searchParams }) {
             <div className="grid min-w-0 gap-3 rounded-lg border border-brand-line bg-brand-panel p-5">
               <h3 className="text-[1.15rem]">Estado de tu solicitud</h3>
               <p>
-                <strong>Referencia:</strong>{" "}
-                <code className={codeClass}>{deletionRequest.id}</code>
+                <strong>Referencia:</strong> {deletionRequest.id.slice(0, 8).toUpperCase()}
               </p>
               <p>
                 <strong>Estado actual:</strong> {deletionStatusLabels[deletionRequest.status]}
@@ -248,9 +253,12 @@ export default async function ProfilePrivacyPage({ searchParams }) {
                 />
               </label>
               <div>
-                <button type="submit" className={secondaryButtonClass}>
+                <ConfirmSubmitButton
+                  className={dangerButtonClass}
+                  message="¿Solicitar la supresión de tu cuenta? El equipo la revisará y te avisará de la resolución."
+                >
                   Solicitar supresión de cuenta
-                </button>
+                </ConfirmSubmitButton>
               </div>
             </form>
           )}

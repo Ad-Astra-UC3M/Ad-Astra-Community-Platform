@@ -4,11 +4,11 @@
 
 import { QrCodeIcon, RepeatIcon } from "@hugeicons/core-free-icons";
 import QRCode from "qrcode";
-import { primaryButtonClass } from "../../components/form-styles";
+import { ConfirmSubmitButton } from "../../components/confirm-submit-button";
+import { dangerButtonClass } from "../../components/form-styles";
 import { PageHeading, pageClassName } from "../../components/page-layout";
 import {
   OrbitalMotif,
-  portalBlueprintPanelClassName,
   portalFeedbackClassName,
   portalPanelClassName,
   PortalIcon,
@@ -56,7 +56,7 @@ export default async function CardPage({ searchParams }) {
             <strong className="text-2xl text-brand-ink [overflow-wrap:anywhere] print:text-black">
               {holderName}
             </strong>
-            <div className="relative rounded-lg border border-brand-line bg-white p-3 print:border-black">
+            <div className="relative overflow-hidden rounded-lg border border-brand-line bg-white p-3 shadow-xs print:border-black print:shadow-none">
               <span aria-hidden="true" className="pointer-events-none absolute top-1.5 left-1.5 size-4 border-t-[3px] border-s-[3px] border-brand-accent print:hidden" />
               <span aria-hidden="true" className="pointer-events-none absolute top-1.5 right-1.5 size-4 border-t-[3px] border-e-[3px] border-brand-accent print:hidden" />
               <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 left-1.5 size-4 border-b-[3px] border-s-[3px] border-brand-accent print:hidden" />
@@ -69,27 +69,37 @@ export default async function CardPage({ searchParams }) {
                 alt="Código QR personal de asistencia"
               />
             </div>
-            <p className="rounded-sm bg-brand-panel px-3 py-1 text-sm font-bold text-brand-ink print:bg-white print:text-black">
-              Versión vigente: v{version}
-            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-brand-line bg-brand-surface px-3 py-0.5 text-sm font-bold text-brand-ink print:hidden">
+                <span aria-hidden="true" className="size-2 rounded-full bg-brand-primary" />
+                Lista para lectura en puerta
+              </span>
+              <p className="rounded-sm bg-brand-panel px-3 py-1 text-sm font-bold text-brand-ink print:bg-white print:text-black">
+                Versión vigente: v{version}
+              </p>
+            </div>
           </div>
         </section>
         <section className={portalPanelClassName + " print:hidden"} aria-labelledby="reissue-heading">
           <h2 id="reissue-heading" className="flex items-center gap-2.5 border-b border-brand-line pb-2.5">
             <PortalIcon icon={QrCodeIcon} className="text-brand-primary" size={22} />
             <TextSpanWrapper2 as="span" className="min-w-0">
-              Reemitir tarjeta
+              Opciones de la tarjeta
             </TextSpanWrapper2>
           </h2>
-          <p>Si necesitas una tarjeta nueva, puedes reemitirla desde tu cuenta. El código anterior dejará de ser válido.</p>
-          <form action={reissueMyCard}>
-            <button className={primaryButtonClass} type="submit">
-              <PortalIcon icon={RepeatIcon} size={16} />
-              Reemitir tarjeta QR
-            </button>
-          </form>
-          <div className={portalBlueprintPanelClassName + " mt-1"}>
-            <CardTools token={token} />
+          <CardTools token={token} />
+          <div className="grid gap-3 border-t border-brand-line pt-4">
+            <h3 className="font-serif text-lg font-bold text-brand-ink">¿Has perdido la tarjeta?</h3>
+            <p>Reemítela para generar un código nuevo. El código anterior dejará de ser válido.</p>
+            <form action={reissueMyCard}>
+              <ConfirmSubmitButton
+                className={dangerButtonClass}
+                message="¿Reemitir tu tarjeta QR? El código actual dejará de valer, también si lo tienes impreso."
+              >
+                <PortalIcon icon={RepeatIcon} size={16} />
+                Reemitir tarjeta QR
+              </ConfirmSubmitButton>
+            </form>
           </div>
         </section>
       </div>

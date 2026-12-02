@@ -70,9 +70,28 @@
 
   h1 {
     color: var(--color-brand-ink);
-    font-size: clamp(1.45rem, 3.25vw, 2.75rem);
+    font-size: 1.45rem;
     line-height: 1.12;
     text-wrap: balance;
+  }
+
+  /* Escala por puntos de corte, no por `vw`: DESIGN.md fija tamaños de titular estables entre anchos. */
+  @media (min-width: 40rem) {
+    h1 {
+      font-size: 1.9rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    h1 {
+      font-size: 2.35rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    h1 {
+      font-size: 2.75rem;
+    }
   }
 
   #main-content h1::after {
@@ -115,6 +134,13 @@
     color: var(--color-brand-ink);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    #main-content h1::after {
+      transform-origin: left center;
+      animation: astra-bar-in 0.8s var(--ease-astra) 0.35s both;
+    }
+  }
+
   @media print {
     #main-content h1::after {
       display: none;
@@ -149,5 +175,183 @@
 @keyframes avatar-face-parade {
   to {
     transform: translateX(-50%);
+  }
+}
+
+@keyframes astra-qr-scan {
+  0%,
+  100% {
+    transform: translateY(-2.4rem);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateY(2.4rem);
+    opacity: 0.7;
+  }
+}
+
+/*
+ * Coreografía de movimiento de Comunidad. Revisada contra el manual de identidad y la lista anti «AI slop»:
+ * - Las entradas solo mueven `transform`; nunca parten de `opacity: 0`, así que el contenido se lee desde el primer
+ *   pintado, sin JavaScript y aunque la animación no llegue a ejecutarse.
+ * - No hay bucles decorativos. Las únicas animaciones repetidas son funcionales (indicador de envío) y el barrido
+ *   del QR, que se reproduce una sola vez.
+ * - Los componentes las aplican con `motion-safe:`; el bloque final anula cualquier resto con movimiento reducido.
+ */
+@keyframes astra-rise {
+  from {
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes astra-letter-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes astra-nav-in {
+  from {
+    transform: translate3d(0, -12px, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes astra-pop {
+  from {
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes astra-ribbon-in {
+  from {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  }
+}
+
+@keyframes astra-draw-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes astra-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Medidor de aforo: crece desde cero hasta el valor que fija el estilo en línea. */
+@keyframes astra-meter-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes astra-bar-in {
+  from {
+    transform: skewX(-24deg) scaleX(0);
+  }
+  to {
+    transform: skewX(-24deg) scaleX(1);
+  }
+}
+
+@keyframes astra-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Red de seguridad: con movimiento reducido, cualquier animación o transición termina al instante. */
+/* Tablas de administración (AdminTable). En escritorio: filas alternas y celdas que solo parten palabras que no
+   caben (correos, URL). Por debajo de 768 px cada fila es una tarjeta y cada dato lleva el nombre de su columna. */
+.admin-table td {
+  border-top: 1px solid var(--color-brand-line);
+  padding: 0.75rem 1rem;
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+.admin-table tbody tr:nth-child(even) {
+  background: var(--color-brand-panel);
+}
+@media (min-width: 48rem) {
+  .admin-table td :is(a, button) {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 47.99rem) {
+  .admin-table table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td {
+    display: block;
+  }
+  .admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .admin-table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .admin-table tbody tr,
+  .admin-table tbody tr:nth-child(even) {
+    border: 1px solid var(--color-brand-line);
+    border-radius: 8px;
+    background: var(--color-brand-surface);
+    padding: 0.25rem 1rem;
+  }
+  .admin-table td {
+    padding: 0.625rem 0;
+  }
+  .admin-table td:first-child {
+    border-top: 0;
+  }
+  .admin-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-brand-primary);
+  }
+  .admin-table td:first-child::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

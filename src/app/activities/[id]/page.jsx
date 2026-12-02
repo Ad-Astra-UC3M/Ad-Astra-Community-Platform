@@ -1,24 +1,24 @@
 /**
  * @file Página de App Router para `/activities/[id]`. Muestra una actividad publicada y ofrece
- * reservar sus turnos con el aforo y el estado de la sesión.
+ * reservar sus turnos con el aforo, un medidor de ocupación y el estado de la sesión.
  */
 
 import { Calendar03Icon, Location01Icon, Tick01Icon, Ticket01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink } from "../../../components/back-link";
+import { CapacityMeter } from "../../../components/capacity-meter";
 import { primaryButtonClass, secondaryButtonClass } from "../../../components/form-styles";
 import { PageHeading, pageClassName } from "../../../components/page-layout";
 import {
   ActivityDates,
-  accentRibbonBaseClassName,
   portalBlueprintPanelClassName,
   portalFeedbackClassName,
   PortalFigure,
   PortalIcon,
   PortalMeta,
 } from "../../../components/portal-ui";
-import AnimatedWordmark from "../../../institutional/components/brand/AnimatedWordmark";
+import { PendingSubmitButton } from "../../../components/pending-submit-button";
 import TextSpanWrapper2 from "../../../institutional/components/ui/TextSpanWrapper2";
 import { getMyVisibleActivity } from "../../../server/activities/portal";
 import { ShiftSchedule } from "../shift-schedule";
@@ -46,17 +46,16 @@ function ShiftCard({ shift, reserve, singleShift, now }) {
   const hasCapacity = shift.available === null || shift.available > 0;
   const bookable = !closed && hasCapacity && !shift.booking;
   const attendance = shift.booking === "attended";
+  const showMeter = !closed && shift.capacity !== null && shift.capacity > 0 && shift.available !== null;
+  const occupiedPercent = showMeter ? Math.round(((shift.capacity - shift.available) / shift.capacity) * 100) : 0;
 
   return (
-    <article className="grid min-w-0 items-center gap-3 rounded-md border border-brand-line bg-brand-surface p-4">
+    <article className="grid min-w-0 items-center gap-3 rounded-lg border border-brand-line bg-brand-surface p-4">
       <div className="grid min-w-0 gap-2">
-        <h3 className="inline-block w-fit bg-brand-soft/45 px-3 py-0.5 font-serif text-lg leading-tight font-bold text-brand-ink [clip-path:polygon(6px_0,100%_0,calc(100%-6px)_100%,0_100%)]">
-          {shift.name}
-        </h3>
-        {singleShift && (
-          <p className="text-sm font-bold text-brand-primary">
-            Turno único seleccionado automáticamente
-          </p>
+        {singleShift ? (
+          <p className="text-sm text-brand-ink/80">Turno único seleccionado automáticamente</p>
+        ) : (
+          <h3 className="font-serif text-lg leading-tight font-bold text-brand-ink">{shift.name}</h3>
         )}
         <ShiftSchedule startsAt={shift.startsAt} endsAt={shift.endsAt} />
         {shift.locationOverride && (
@@ -68,8 +67,9 @@ function ShiftCard({ shift, reserve, singleShift, now }) {
               : shift.available === 0 ? "Completo"
                 : shift.available + " de " + shift.capacity + " plazas libres"}
         </PortalMeta>
+        {showMeter && <CapacityMeter percent={occupiedPercent} />}
         {shift.booking && (
-          <p className="flex w-fit items-center gap-2 rounded-sm bg-brand-accent px-2.5 py-1 text-sm font-bold">
+          <p className="flex w-fit items-center gap-2 rounded-sm bg-brand-soft/45 px-2.5 py-1 text-sm font-bold">
             <PortalIcon icon={Tick01Icon} size={16} />
             {attendance ? "Asistencia registrada" : "Tienes una plaza reservada"}
           </p>
@@ -81,10 +81,10 @@ function ShiftCard({ shift, reserve, singleShift, now }) {
       {bookable && (
         <form action={reserve}>
           <input type="hidden" name="shiftId" value={shift.id} />
-          <button className={primaryButtonClass} type="submit" aria-label={"Reservar plaza · " + shift.name}>
+          <PendingSubmitButton className={primaryButtonClass} ariaLabel={"Reservar plaza · " + shift.name}>
             <PortalIcon icon={Ticket01Icon} size={16} />
             Reservar plaza
-          </button>
+          </PendingSubmitButton>
         </form>
       )}
     </article>
@@ -136,21 +136,7 @@ export default async function ActivityPage({ params, searchParams }) {
                 />
               ))}
             </section>
-          ) : (
-            <PortalFigure
-              image={{
-                imageUrl: "/brand/rocket-a4-concept-blueprint.png",
-                imageAlt: "Representación conceptual aeroespacial del proyecto",
-              }}
-              caption={
-                <>
-                  <AnimatedWordmark inline ariaLabel="Ad Astra" className="me-1 h-[0.8em] align-[-0.05em]" />{" "}
-                  UC3M · Visual técnico
-                </>
-              }
-              eager
-            />
-          )}
+          ) : null}
           <section aria-labelledby="about-activity-heading" className="grid min-w-0 gap-3">
             <TextSpanWrapper2
               as="h2"
@@ -163,15 +149,15 @@ export default async function ActivityPage({ params, searchParams }) {
           </section>
         </div>
 
-        <section className={portalBlueprintPanelClassName + " gap-4"} aria-labelledby="turnos">
-          <h2 id="turnos" className={accentRibbonBaseClassName + " w-full justify-start px-4 py-2 text-lg"}>
+        <section className={portalBlueprintPanelClassName + " gap-4 max-lg:order-first"} aria-labelledby="turnos">
+          <h2 id="turnos" className="flex items-center gap-2 border-b border-brand-line pb-2.5 text-xl">
             <PortalIcon icon={Calendar03Icon} className="text-brand-ink" size={21} />
             <TextSpanWrapper2 as="span" className="min-w-0">
               {singleShift ? "Inscripción" : "Turnos disponibles"}
             </TextSpanWrapper2>
           </h2>
           {activity.shifts.length === 0 ? (
-            <p className="rounded-md border border-brand-line bg-brand-surface p-4">
+            <p className="rounded-lg border border-brand-line bg-brand-surface p-4">
               Esta actividad todavía no tiene turnos publicados.
             </p>
           ) : (

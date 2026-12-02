@@ -56,19 +56,19 @@ export default async function AdminAttendanceIndexPage() {
               <td><strong>{shift.activityTitle}</strong><br />{shift.name}</td>
               <td>{dateTimeFormat.format(new Date(shift.startsAt))} – {dateTimeFormat.format(new Date(shift.endsAt))}</td>
               <td>
-                <span className="inline-block rounded-sm border border-brand-line bg-brand-panel px-2.5 py-0.5 text-sm font-bold">
+                <span className="inline-block rounded-sm border border-brand-line bg-brand-panel px-2.5 py-0.5 text-sm font-bold whitespace-nowrap">
                   {statusLabels[shift.activityStatus]}
                 </span>
               </td>
               <td>
-                {shift.capacity === null
-                  ? `${shift.reservedCount} plazas ocupadas (aforo ilimitado)`
-                  : `${shift.reservedCount}/${shift.capacity} plazas ocupadas (${shift.available} disponibles)`}{" "}
-                · {shift.attendedCount} asistencias confirmadas
+                <span className="block tabular-nums">
+                  {shift.capacity === null ? `${shift.reservedCount} plazas · sin límite` : `${shift.reservedCount}/${shift.capacity} plazas`}
+                </span>
+                <span className="block text-sm text-brand-ink/80">{shift.attendedCount} asistencias</span>
               </td>
               <td>
-                <Link className={primaryButtonClass} href={`/admin/attendance/${shift.id}`}>
-                  Validar {shift.name}
+                <Link className={primaryButtonClass} href={`/admin/attendance/${shift.id}`} aria-label={`Validar ${shift.name} · ${shift.activityTitle}`}>
+                  Validar
                 </Link>
               </td>
             </tr>

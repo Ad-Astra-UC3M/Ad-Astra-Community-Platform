@@ -11,14 +11,21 @@ const timeFormat = new Intl.DateTimeFormat("es-ES", {
   timeZone: "Europe/Madrid",
 });
 
-function ReservationDate({ date, upcoming }) {
+/**
+ * Bloque de fecha día/mes de la agenda. Lo reutiliza el catálogo de `/activities` para que la fecha sea el dato que
+ * se lee primero en ambas vistas.
+ * @param props.date Fecha del turno.
+ * @param props.upcoming Destaca la fecha en tinta cuando el turno es próximo.
+ * @returns `<time>` con día y mes.
+ */
+export function ReservationDate({ date, upcoming }) {
   const dateClass = upcoming
-    ? "border-t-4 border-brand-accent bg-brand-ink text-brand-surface"
+    ? "bg-brand-ink text-brand-surface"
     : "border border-brand-line bg-brand-panel text-brand-ink";
 
   return (
     <time
-      className={`grid min-w-[3.75rem] justify-items-center gap-1 rounded-md px-2 py-2.5 leading-tight sm:min-w-[4.5rem] ${dateClass}`}
+      className={`grid min-w-[3.75rem] justify-items-center gap-1 rounded-lg px-2 py-2.5 leading-tight sm:min-w-[4.5rem] ${dateClass}`}
       dateTime={date.toISOString()}
     >
       <span className="sr-only">{portalDateFormat.format(date)}</span>
@@ -32,7 +39,6 @@ function ReservationDate({ date, upcoming }) {
 
 function ReservationStatus({ status, agendaSection }) {
   const attended = status === "attended";
-  const active = agendaSection !== "history";
   const label = attended
     ? "Asistencia registrada"
     : {
@@ -42,7 +48,7 @@ function ReservationStatus({ status, agendaSection }) {
       }[agendaSection];
 
   return (
-    <span className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-sm px-2.5 py-1 text-sm font-bold ${attended || active ? "bg-brand-accent" : "bg-brand-panel"}`}>
+    <span className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-sm px-2.5 py-1 text-sm font-bold ${agendaSection === "ongoing" ? "bg-brand-accent" : attended ? "bg-brand-soft/45" : "bg-brand-panel"}`}>
       <PortalIcon icon={attended ? Tick01Icon : Ticket01Icon} size={16} />
       {label}
     </span>

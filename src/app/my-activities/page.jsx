@@ -5,9 +5,10 @@
 
 import { Calendar03Icon, Clock01Icon, RepeatIcon, Tick01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
-import { inputClass, primaryButtonClass, secondaryButtonClass } from "../../components/form-styles";
+import { ConfirmSubmitButton } from "../../components/confirm-submit-button";
+import { dangerButtonClass, inputClass, primaryButtonClass, secondaryButtonClass } from "../../components/form-styles";
 import { PageHeading, pageClassName } from "../../components/page-layout";
-import { portalFeedbackClassName, portalPanelClassName, PortalIcon } from "../../components/portal-ui";
+import { EmptyState, portalFeedbackClassName, portalPanelClassName, PortalIcon } from "../../components/portal-ui";
 import { ReservationAgendaCard, ReservationHistoryRow } from "../../components/reservation-agenda";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
 import { listMyReservations } from "../../server/activities/portal";
@@ -78,13 +79,13 @@ function ReservationActions({ reservation }) {
       {reservation.canCancel && (
         <form action={cancelActivityReservation}>
           <input type="hidden" name="shiftId" value={reservation.shiftId} />
-          <button
-            className={secondaryButtonClass}
-            type="submit"
-            aria-label={["Cancelar reserva", reservation.activityTitle, reservation.shiftName].join(" · ")}
+          <ConfirmSubmitButton
+            className={dangerButtonClass}
+            ariaLabel={["Cancelar reserva", reservation.activityTitle, reservation.shiftName].join(" · ")}
+            message={`¿Cancelar tu plaza en «${reservation.activityTitle}» (${reservation.shiftName})? La plaza quedará libre para otra persona.`}
           >
             Cancelar reserva
-          </button>
+          </ConfirmSubmitButton>
         </form>
       )}
     </div>
@@ -97,13 +98,13 @@ function ReservationActions({ reservation }) {
  * @param props.id Identificador referenciado por `aria-labelledby`.
  * @param props.icon Descriptor Hugeicons de la sección.
  * @param props.children Título de la sección animada.
- * @returns Titular `<h2>` con icono, cinta amarilla y texto animado.
+ * @returns Titular `<h2>` con icono, línea inferior y texto animado (el mismo patrón que el resto del portal).
  */
 function TimelineHeading({ id, icon, children }) {
   return (
-    <h2 id={id} className="flex items-center gap-3 text-[clamp(1rem,2.1vw,1.5rem)] sm:after:h-px sm:after:flex-1 sm:after:bg-brand-ink">
-      <span className="inline-flex min-w-0 items-center gap-2.5 bg-brand-accent px-4 py-2 [clip-path:polygon(10px_0,100%_0,calc(100%_-_10px)_100%,0_100%)]">
-        <PortalIcon icon={icon} size={22} />
+    <h2 id={id} className="flex items-center gap-3 border-b border-brand-line pb-2.5 text-xl">
+      <span className="inline-flex min-w-0 items-center gap-2.5">
+        <PortalIcon icon={icon} size={22} className="text-brand-primary" />
         <TextSpanWrapper2 as="span" className="min-w-0">
           {children}
         </TextSpanWrapper2>
@@ -122,7 +123,7 @@ function ActiveReservationTimeline({ reservations }) {
   return (
     <ol className={railClass} role="list">
       {reservations.map((reservation) => (
-        <li className={nodeClass + " before:bg-brand-accent"} key={reservation.participationId}>
+        <li className={nodeClass + " before:bg-brand-primary"} key={reservation.participationId}>
           <ReservationAgendaCard reservation={reservation}>
             {reservation.canCancel && <ReservationActions reservation={reservation} />}
           </ReservationAgendaCard>
@@ -191,7 +192,9 @@ export default async function MyActivitiesPage({ searchParams }) {
             ))}
           </ol>
         ) : (
-          <p className={portalPanelClassName}>Aún no tienes turnos en tu historial.</p>
+          <EmptyState as="div">
+            <p>Aún no tienes turnos en tu historial.</p>
+          </EmptyState>
         )}
       </section>
     </main>

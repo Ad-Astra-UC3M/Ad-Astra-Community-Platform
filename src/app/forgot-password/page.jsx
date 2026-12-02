@@ -5,6 +5,7 @@
 
 import { AccessPage } from "../../components/access-page";
 import { primaryButtonClass } from "../../components/form-styles";
+import { PendingSubmitButton } from "../../components/pending-submit-button";
 import { InstitutionalEmailField } from "../../components/account-code-fields";
 import { BackLink } from "../../components/back-link";
 import { redirectIfAuthenticated } from "../../server/auth/access";
@@ -21,7 +22,7 @@ export const metadata = { title: "Recuperar contraseña" };
 export default async function ForgotPasswordPage() {
   await redirectIfAuthenticated();
   return (
-    <AccessPage title="Recuperar contraseña">
+    <AccessPage title="Recuperar contraseña" steps={{ current: 1, labels: ["Solicitar código", "Nueva contraseña"] }}>
       <div className="grid min-w-0 gap-4">
         <p className="rounded-[4px] bg-brand-soft/25 px-4 py-3.5 text-brand-ink">
           Introduce tu correo institucional UC3M para solicitar un código de recuperación de un
@@ -29,7 +30,7 @@ export default async function ForgotPasswordPage() {
         </p>
         <form action={requestPasswordResetAction} className="grid min-w-0 gap-4">
           <InstitutionalEmailField />
-          <button type="submit" className={primaryButtonClass}>Solicitar recuperación</button>
+          <PendingSubmitButton className={primaryButtonClass}>Solicitar recuperación</PendingSubmitButton>
         </form>
         <BackLink href="/sign-in">Volver al acceso</BackLink>
       </div>

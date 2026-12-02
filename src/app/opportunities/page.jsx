@@ -6,9 +6,10 @@
 import { Bookmark01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { secondaryButtonClass } from "../../components/form-styles";
+import { OpportunityFilterTabs } from "../../components/opportunity-filter-tabs";
 import { OpportunityListing, opportunityStatusMessages } from "../../components/opportunity-listing";
 import { PageHeading, pageClassName } from "../../components/page-layout";
-import { portalFeedbackClassName, portalPanelClassName, PortalIcon } from "../../components/portal-ui";
+import { EmptyState, portalFeedbackClassName, PortalIcon } from "../../components/portal-ui";
 import { listVisibleOpportunities } from "../../server/opportunities/operations";
 
 export const metadata = { title: "Oportunidades" };
@@ -44,26 +45,9 @@ export default async function OpportunitiesPage({ searchParams }) {
       />
       {message && <p className={portalFeedbackClassName} role="status">{message}</p>}
       <div className="min-w-0">
-        <nav className="flex flex-wrap items-center gap-x-5 border-b border-brand-line" aria-label="Filtrar oportunidades por tipo">
-          {filters.map((filter) => {
-            const active = activeFilter === filter;
-            return (
-              <Link
-                key={filter.label}
-                className={
-                  "inline-flex min-h-12 items-center border-b-4 pt-1 no-underline hover:text-brand-primary " +
-                  (active ? "border-brand-accent font-bold text-brand-ink" : "border-transparent text-brand-ink")
-                }
-                href={filter.href}
-                aria-current={active ? "page" : undefined}
-              >
-                {filter.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <OpportunityFilterTabs filters={filters} activeKey={activeFilter.key} />
         {opportunities.length === 0 ? (
-          <section className={portalPanelClassName + " mt-4"}>
+          <EmptyState className="mt-4">
             <p>
               {activeFilter.key
                 ? "No hay oportunidades publicadas para este filtro en este momento."
@@ -72,7 +56,7 @@ export default async function OpportunitiesPage({ searchParams }) {
             {activeFilter.key && (
               <Link className={secondaryButtonClass} href="/opportunities">Ver todas las oportunidades</Link>
             )}
-          </section>
+          </EmptyState>
         ) : (
           opportunities.map((opportunity) => (
             <OpportunityListing

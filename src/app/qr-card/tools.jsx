@@ -5,7 +5,7 @@
 
 "use client";
 
-import { inputClass, secondaryButtonClass } from "../../components/form-styles";
+import { inputClass, primaryButtonClass } from "../../components/form-styles";
 
 /**
  * `CardPage` monta estos controles debajo de la tarjeta.
@@ -16,7 +16,7 @@ import { inputClass, secondaryButtonClass } from "../../components/form-styles";
 export function CardTools({ token }) {
   return (
     <div className="grid min-w-0 gap-4 print:hidden">
-      <button type="button" className={secondaryButtonClass} onClick={() => window.print()}>
+      <button type="button" className={primaryButtonClass} onClick={() => window.print()}>
         Imprimir tarjeta
       </button>
       <details className="grid gap-2">

@@ -25,7 +25,7 @@ export function PageHeading({ title, eyebrow, description, actions, className = 
     <header className={`flex min-w-0 flex-col gap-4 border-b border-brand-line pb-5 sm:flex-row sm:items-end sm:justify-between ${className}`}>
       <div className="grid min-w-0 gap-2">
         {eyebrow && (
-          <p className="font-serif text-sm font-bold tracking-wide text-brand-primary uppercase">
+          <p className="font-serif text-sm font-bold text-brand-primary uppercase">
             {eyebrow}
           </p>
         )}

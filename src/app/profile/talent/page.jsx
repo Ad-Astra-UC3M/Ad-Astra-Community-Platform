@@ -174,7 +174,7 @@ export default async function TalentProfilePage({ searchParams }) {
                 <input
                   name="university"
                   defaultValue={profile.university}
-                  placeholder="Universidad Carlos III de Madrid"
+                  placeholder="Ej.: Universidad Carlos III de Madrid"
                   maxLength={160}
                   className={inputClass}
                 />
@@ -187,7 +187,7 @@ export default async function TalentProfilePage({ searchParams }) {
                   type="text"
                   inputMode="numeric"
                   defaultValue={profile.expectedGraduationYear ?? ""}
-                  placeholder="2027"
+                  placeholder="Ej.: 2027"
                   maxLength={4}
                   className={inputClass}
                 />
@@ -210,7 +210,7 @@ export default async function TalentProfilePage({ searchParams }) {
                   name="experiencesSummary"
                   rows={4}
                   defaultValue={experiencesSummary}
-                  placeholder="Prácticas, proyectos de asociación, docencia o experiencia relevante."
+                  placeholder="Ej.: Prácticas, proyectos de asociación, docencia o experiencia relevante."
                   maxLength={2000}
                   className={textareaClass}
                 />
@@ -222,7 +222,7 @@ export default async function TalentProfilePage({ searchParams }) {
                   name="featuredProject"
                   rows={4}
                   defaultValue={featuredProject}
-                  placeholder="Describe brevemente un proyecto técnico o académico del que estés orgulloso/a."
+                  placeholder="Ej.: Describe brevemente un proyecto técnico o académico del que estés orgulloso/a."
                   maxLength={2000}
                   className={textareaClass}
                 />
@@ -241,7 +241,7 @@ export default async function TalentProfilePage({ searchParams }) {
                 <input
                   name="skills"
                   defaultValue={profile.skills.join(", ")}
-                  placeholder="C++, Python, diseño estructural"
+                  placeholder="Ej.: C++, Python, diseño estructural"
                   className={inputClass}
                 />
               </label>
@@ -251,7 +251,7 @@ export default async function TalentProfilePage({ searchParams }) {
                 <input
                   name="tools"
                   defaultValue={profile.tools.join(", ")}
-                  placeholder="MATLAB, KiCad, Git"
+                  placeholder="Ej.: MATLAB, KiCad, Git"
                   className={inputClass}
                 />
               </label>
@@ -261,7 +261,7 @@ export default async function TalentProfilePage({ searchParams }) {
                 <input
                   name="interests"
                   defaultValue={profile.interests.join(", ")}
-                  placeholder="Satélites pequeños, propulsión, control de vuelo"
+                  placeholder="Ej.: Satélites pequeños, propulsión, control de vuelo"
                   className={inputClass}
                 />
               </label>
@@ -271,7 +271,7 @@ export default async function TalentProfilePage({ searchParams }) {
                 <input
                   name="sectors"
                   defaultValue={profile.sectors.join(", ")}
-                  placeholder="Aeroespacial, robótica, energía"
+                  placeholder="Ej.: Aeroespacial, robótica, energía"
                   className={inputClass}
                 />
               </label>
@@ -281,7 +281,7 @@ export default async function TalentProfilePage({ searchParams }) {
                 <input
                   name="opportunityTypes"
                   defaultValue={profile.opportunityTypes.join(", ")}
-                  placeholder="Prácticas, investigación, TFG/TFM"
+                  placeholder="Ej.: Prácticas, investigación, TFG/TFM"
                   className={inputClass}
                 />
               </label>
@@ -291,7 +291,7 @@ export default async function TalentProfilePage({ searchParams }) {
                 <input
                   name="languages"
                   defaultValue={formattedLanguages}
-                  placeholder="Español (nativo), Inglés (C1)"
+                  placeholder="Ej.: Español (nativo), Inglés (C1)"
                   className={inputClass}
                 />
               </label>
@@ -364,7 +364,7 @@ export default async function TalentProfilePage({ searchParams }) {
                 <input
                   name="linkOtherLabel"
                   defaultValue={otherLink?.label ?? ""}
-                  placeholder="Publicación, web personal..."
+                  placeholder="Ej.: Publicación, web personal..."
                   maxLength={80}
                   className={inputClass}
                 />

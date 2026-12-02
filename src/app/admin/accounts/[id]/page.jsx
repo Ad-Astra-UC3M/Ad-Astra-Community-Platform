@@ -6,7 +6,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink } from "../../../../components/back-link";
-import { secondaryButtonClass } from "../../../../components/form-styles";
+import { ConfirmSubmitButton } from "../../../../components/confirm-submit-button";
+import { dangerButtonClass, secondaryButtonClass } from "../../../../components/form-styles";
 import { PageHeading, pageClassName } from "../../../../components/page-layout";
 import { portalAlertClassName, portalFeedbackClassName, portalPanelClassName } from "../../../../components/portal-ui";
 import TextSpanWrapper2 from "../../../../institutional/components/ui/TextSpanWrapper2";
@@ -134,7 +135,7 @@ export default async function AdminAccountDetailPage({ params, searchParams }) {
                           className={
                             "ms-1 inline-block rounded-sm border px-2 py-0.5 text-xs font-bold " +
                             (enabled
-                              ? "border-[#b79b30] bg-brand-accent text-brand-ink"
+                              ? "border-brand-primary bg-brand-soft/45 text-brand-ink"
                               : "border-brand-line bg-brand-surface text-brand-ink")
                           }
                         >
@@ -147,9 +148,19 @@ export default async function AdminAccountDetailPage({ params, searchParams }) {
                       <input type="hidden" name="accountId" value={account.id} />
                       <input type="hidden" name="capability" value={capability} />
                       <input type="hidden" name="enabled" value={enabled ? "false" : "true"} />
-                      <button type="submit" className={secondaryButtonClass}>
-                        {enabled ? `Revocar ${info.label}` : `Conceder ${info.label}`}
-                      </button>
+                      {enabled ? (
+                        <ConfirmSubmitButton
+                          className={dangerButtonClass}
+                          ariaLabel={`Revocar ${info.label}`}
+                          message={`¿Revocar «${info.label}» a ${account.name}? Perderá ese acceso de inmediato.`}
+                        >
+                          Revocar
+                        </ConfirmSubmitButton>
+                      ) : (
+                        <button type="submit" className={secondaryButtonClass} aria-label={`Conceder ${info.label}`}>
+                          Conceder
+                        </button>
+                      )}
                     </form>
                   </li>
                 );
@@ -172,9 +183,16 @@ export default async function AdminAccountDetailPage({ params, searchParams }) {
               <form action={setAccountStatusAction}>
                 <input type="hidden" name="accountId" value={account.id} />
                 <input type="hidden" name="status" value={account.status === "active" ? "deactivated" : "active"} />
-                <button type="submit" className={secondaryButtonClass}>
-                  {account.status === "active" ? "Desactivar cuenta" : "Reactivar cuenta"}
-                </button>
+                {account.status === "active" ? (
+                  <ConfirmSubmitButton
+                    className={dangerButtonClass}
+                    message={`¿Desactivar la cuenta de ${account.name}? Se cerrarán sus sesiones y no podrá entrar ni validar su QR.`}
+                  >
+                    Desactivar cuenta
+                  </ConfirmSubmitButton>
+                ) : (
+                  <button type="submit" className={secondaryButtonClass}>Reactivar cuenta</button>
+                )}
               </form>
             </div>
           </section>

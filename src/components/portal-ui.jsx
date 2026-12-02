@@ -4,6 +4,7 @@
  */
 
 import { HugeiconsIcon } from "@hugeicons/react";
+import { PortalFigureImage } from "./portal-figure-image";
 
 const panelBaseClassName =
   "grid min-w-0 content-start gap-4 rounded-lg border border-brand-line p-4 sm:p-6";
@@ -25,6 +26,13 @@ export const accentRibbonBaseClassName =
   "inline-flex w-fit max-w-full items-center gap-2 bg-brand-accent font-display uppercase text-brand-ink [clip-path:polygon(10px_0,100%_0,calc(100%-10px)_100%,0_100%)]";
 
 export const accentRibbonClassName = accentRibbonBaseClassName + " px-4 py-1.5 text-sm";
+
+// Etiqueta de sección (antetítulo). Es la misma voz que el antetítulo de `PageHeading`: Bodoni en versalitas y azul
+// oficial. La cinta amarilla queda reservada al hero y al cierre de la portada, para que el amarillo siga siendo escaso.
+export const sectionEyebrowClassName = "w-fit font-serif text-sm font-bold text-brand-primary uppercase";
+
+// Etiqueta pequeña dentro de una tarjeta (categoría, estado neutro). Sin amarillo.
+export const quietTagClassName = "inline-flex w-fit items-center gap-1.5 rounded-sm bg-brand-soft/45 px-2 py-0.5 text-sm font-bold text-brand-ink";
 
 export const portalDateFormat = new Intl.DateTimeFormat("es-ES", {
   day: "numeric",
@@ -122,16 +130,31 @@ export function ActivityDates({ shifts }) {
  */
 export function PortalFigure({ image, caption = image.imageAlt, eager = false, className = "" }) {
   return (
-    <figure className={"overflow-hidden rounded-lg border border-brand-line bg-brand-surface " + className}>
-      <img
-        src={image.imageUrl}
-        alt={image.imageAlt}
-        loading={eager ? "eager" : "lazy"}
-        className="aspect-[16/8.2] w-full object-cover"
-      />
+    <figure className={"group/figure overflow-hidden rounded-lg border border-brand-line bg-brand-surface " + className}>
+      <div className="overflow-hidden">
+        <PortalFigureImage image={image} eager={eager} />
+      </div>
       <figcaption className="border-t border-brand-line bg-brand-surface px-3 py-2 text-sm text-brand-ink">
         {caption}
       </figcaption>
     </figure>
+  );
+}
+
+/**
+ * Estado vacío del portal: motivo orbital estático, mensaje y acción opcional dentro de un panel.
+ * @param props.as Elemento raíz (`section` por defecto).
+ * @param props.children Mensaje y acciones; el llamador conserva su encabezado o párrafo.
+ * @param props.className Clases adicionales del panel.
+ * @returns Panel con el motivo orbital decorativo.
+ */
+export function EmptyState({ as: Root = "section", children, className = "" }) {
+  return (
+    <Root className={`${portalPanelClassName} relative overflow-hidden ${className}`}>
+      <span aria-hidden="true" className="pointer-events-none absolute -top-3 -right-4 opacity-70">
+        <OrbitalMotif className="h-20 w-40 text-brand-secondary/60" />
+      </span>
+      {children}
+    </Root>
   );
 }

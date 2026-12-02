@@ -7,6 +7,7 @@ import Link from "next/link";
 import { AccessPage } from "../../components/access-page";
 import { InstitutionalEmailField, PasswordField } from "../../components/account-code-fields";
 import { primaryButtonClass } from "../../components/form-styles";
+import { PendingSubmitButton } from "../../components/pending-submit-button";
 import { readOptionalNextPath } from "../../server/auth/form-context";
 import { signIn } from "../auth-actions";
 
@@ -48,7 +49,7 @@ export function SignInView({ params = {} }) {
           <input type="hidden" name="next" value={safeNext} />
           <InstitutionalEmailField />
           <PasswordField />
-          <button type="submit" className={primaryButtonClass}>Acceder</button>
+          <PendingSubmitButton className={primaryButtonClass}>Acceder</PendingSubmitButton>
         </form>
         <div className="flex flex-wrap items-center gap-4">
           <Link href="/forgot-password">¿Has olvidado tu contraseña?</Link>

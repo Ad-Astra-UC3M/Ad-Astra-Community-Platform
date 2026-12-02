@@ -51,6 +51,10 @@ test("turno único con imágenes ordenadas, cambio atómico de turno y reemisió
   await page.getByText("Usar el código sin cámara").click();
   const firstToken = await page.getByLabel("Código de la tarjeta").inputValue();
 
+  // La acción pide confirmación con el diálogo nativo.
+
+  page.once("dialog", (dialog) => dialog.accept());
+
   await page.getByRole("button", { name: "Reemitir tarjeta QR" }).click();
   await expect(page.getByRole("status")).toContainText("versión v2");
   await expect(page.getByText("Versión vigente: v2")).toBeVisible();
@@ -61,7 +65,9 @@ test("turno único con imágenes ordenadas, cambio atómico de turno y reemisió
   await signOut(page);
   await signInAs(page, E2E_ACCOUNTS.admin);
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole("link", { name: /Validar Grupo B/i }).click();
+  // El panel solo muestra los próximos turnos; el listado completo está en /admin/attendance.
+  await page.goto("/admin/attendance");
+  await page.getByRole("link", { name: /Validar Grupo B/i }).first().click();
 
   await page.getByLabel("Código de la tarjeta").fill(firstToken);
   await page.getByRole("button", { name: "Validar tarjeta" }).click();
@@ -164,6 +170,8 @@ test("aviso de privacidad, perfil básico, talento voluntario, difusión y solic
   await expect(page.locator("section", { hasText: "Historial de decisiones" }).locator("li")).toHaveCount(2);
 
   await page.getByLabel("Motivo (opcional)").fill("Solicitud de baja en recorrido E2E");
+  // La acción pide confirmación con el diálogo nativo.
+  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Solicitar supresión de cuenta" }).click();
   await expect(page.getByRole("status")).toContainText("No se ha ejecutado ningún borrado automático.");
   await expect(page.getByText("Pendiente de revisión")).toBeVisible();

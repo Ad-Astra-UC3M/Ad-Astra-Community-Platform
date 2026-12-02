@@ -9,7 +9,7 @@ import { BackLink } from "../../components/back-link";
 import { primaryButtonClass } from "../../components/form-styles";
 import { OpportunityListing, opportunityStatusMessages } from "../../components/opportunity-listing";
 import { PageHeading, pageClassName } from "../../components/page-layout";
-import { portalFeedbackClassName, portalPanelClassName, PortalIcon } from "../../components/portal-ui";
+import { EmptyState, portalFeedbackClassName, PortalIcon } from "../../components/portal-ui";
 import { listMyBookmarks } from "../../server/opportunities/operations";
 
 export const metadata = { title: "Mis marcadores" };
@@ -33,13 +33,13 @@ export default async function BookmarksPage({ searchParams }) {
       />
       {message && <p className={portalFeedbackClassName} role="status">{message}</p>}
       {bookmarks.length === 0 ? (
-        <section className={portalPanelClassName}>
+        <EmptyState>
           <h2>Todavía no tienes oportunidades guardadas.</h2>
           <Link className={primaryButtonClass} href="/opportunities">
             <PortalIcon icon={Briefcase01Icon} size={16} />
             Explorar oportunidades
           </Link>
-        </section>
+        </EmptyState>
       ) : (
         <div>
           {bookmarks.map((bookmark) => (

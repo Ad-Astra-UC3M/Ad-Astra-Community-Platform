@@ -4,7 +4,7 @@
  * @file Contenedor animado escalonado para composiciones vectoriales SVG en dos capas verticales.
  */
 
-import { Children, useEffect, useState } from "react";
+import { Children } from "react";
 
 /**
  * Aplica un desplazamiento vertical escalonado en dos capas a una serie de glifos o SVGs.
@@ -15,7 +15,9 @@ import { Children, useEffect, useState } from "react";
  * @param props.children Nodos SVG hijos cuando no se usa `svgs`.
  * @param props.as Etiqueta o componente envolvente del conjunto (por defecto `"span"`).
  * @param props.ariaLabel Texto accesible anunciado a lectores de pantalla cuando los SVG son decorativos.
- * @param props.animateOnLoad Activa el revelado vertical progresivo al montar el componente en cliente.
+ * @param props.animateOnLoad Revela los glifos hacia arriba desde el primer pintado con una animación CSS
+ *   (`astra-letter-up`, relleno `backwards`), sin esperar a la hidratación ni ocultarlos sin JavaScript.
+ * @param props.loadDelay Retardo base en segundos de esa entrada, para encadenarla con otros elementos.
  * @param props.className Clases adicionales aplicadas al elemento raíz.
  * @param props.itemClassName Clases adicionales aplicadas a cada ranura de letra o SVG.
  * @param props.layerPaddingClass Espaciado vertical interno de cada capa animada (`py-0.5` en display, `py-0` en línea).
@@ -30,6 +32,7 @@ export default function SVGAnimationWrapper({
   as: Wrapper = "span",
   ariaLabel,
   animateOnLoad = false,
+  loadDelay = 0,
   className = "",
   itemClassName = "",
   layerPaddingClass = "py-0.5",
@@ -38,21 +41,10 @@ export default function SVGAnimationWrapper({
   easing = "cubic-bezier(0.16, 1, 0.3, 1)",
   ...wrapperProps
 }) {
-  const [hasRevealed, setHasRevealed] = useState(!animateOnLoad);
-
-  useEffect(() => {
-    if (!animateOnLoad) return undefined;
-
-    const frameId = window.requestAnimationFrame(() => {
-      setHasRevealed(true);
-    });
-
-    return () => window.cancelAnimationFrame(frameId);
-  }, [animateOnLoad]);
-
   const items = Children.toArray(svgs ?? children);
-  const revealClasses =
-    animateOnLoad && !hasRevealed ? "motion-safe:translate-y-full" : "translate-y-0";
+  const revealClasses = animateOnLoad
+    ? "translate-y-0 motion-safe:animate-[astra-letter-up_0.8s_var(--ease-astra)_backwards]"
+    : "translate-y-0";
 
   const layerClasses =
     "block h-full transition-transform motion-reduce:transition-none";
@@ -80,7 +72,7 @@ export default function SVGAnimationWrapper({
             <span
               aria-hidden={ariaLabel ? "true" : undefined}
               className={`${layerClasses} ${revealClasses} group-hover:-translate-y-full motion-reduce:translate-y-0 motion-reduce:group-hover:translate-y-0 print:translate-y-0 ${layerPaddingClass}`.trim()}
-              style={transitionStyle}
+              style={animateOnLoad ? { ...transitionStyle, animationDelay: `${loadDelay + index * 0.05}s` } : transitionStyle}
             >
               {svg}
             </span>

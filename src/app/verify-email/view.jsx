@@ -4,7 +4,7 @@
  */
 
 import { AccessPage } from "../../components/access-page";
-import { primaryButtonClass, secondaryButtonClass } from "../../components/form-styles";
+import { primaryButtonClass } from "../../components/form-styles";
 import Link from "next/link";
 import {
   AccountCodeField,
@@ -35,7 +35,7 @@ export function VerifyEmailView({ params, email }) {
     typeof error === "string" && Object.hasOwn(errors, error) ? errors[error] : null;
 
   return (
-    <AccessPage title="Verificar correo">
+    <AccessPage title="Verificar correo" steps={{ current: 2, labels: ["Datos UC3M", "Código de verificación"] }}>
       <div className="grid min-w-0 gap-4">
         {message && (
           <p className="rounded-[4px] bg-brand-accent/35 px-4 py-3.5 text-brand-ink" role="alert">
@@ -66,19 +66,20 @@ export function VerifyEmailView({ params, email }) {
           {next && <input type="hidden" name="next" value={next} />}
           <InstitutionalEmailField defaultValue={email} />
           <AccountCodeField label="Código de verificación" />
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" className={primaryButtonClass}>
-              Confirmar correo electrónico
-            </button>
+          <button type="submit" className={primaryButtonClass}>
+            Confirmar correo electrónico
+          </button>
+          <p className="flex flex-wrap items-center gap-x-2">
+            ¿No te ha llegado?
             <button
               type="submit"
               formAction={resendVerificationAction}
               formNoValidate
-              className={secondaryButtonClass}
+              className="inline-flex min-h-11 cursor-pointer items-center font-bold text-brand-primary underline underline-offset-4 hover:text-brand-ink"
             >
               Solicitar un nuevo código
             </button>
-          </div>
+          </p>
         </form>
         <div className="flex flex-wrap items-center gap-4">
           <BackLink href="/sign-up">Volver al registro</BackLink>
