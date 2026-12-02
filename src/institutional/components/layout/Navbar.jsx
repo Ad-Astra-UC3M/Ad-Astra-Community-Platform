@@ -91,7 +91,7 @@ export default function Navbar({ authenticated = false, hasAdmin = false, accoun
 				if (event.target.matches?.(":focus-visible")) setHidden(false);
 			}}
 			className={`fixed top-0 left-0 right-0 z-999 flex h-16 w-[90%] items-center gap-2 m-auto bg-astra-cream text-brand-ink px-4 md:px-8 min-[1080px]:gap-0 rounded-lg border my-4
-			transition-[translate,box-shadow] duration-300 motion-safe:animate-[astra-nav-in_0.8s_var(--ease-astra)_both] ${hidden ? "-translate-y-2/1" : "translate-y-0"}`}
+			transition-[translate,box-shadow] duration-300 motion-safe:animate-[astra-nav-in_0.5s_var(--ease-astra)_both] ${hidden ? "-translate-y-2/1" : "translate-y-0"}`}
 		>
 			<div className="flex h-full min-w-0 flex-1 items-center justify-start">
 				<Link

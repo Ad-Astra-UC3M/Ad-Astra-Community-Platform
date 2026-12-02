@@ -57,10 +57,10 @@ export default async function CardPage({ searchParams }) {
               {holderName}
             </strong>
             <div className="relative overflow-hidden rounded-lg border border-brand-line bg-white p-3 shadow-xs print:border-black print:shadow-none">
-              <span aria-hidden="true" className="pointer-events-none absolute top-1.5 left-1.5 size-4 border-t-[3px] border-s-[3px] border-brand-accent motion-safe:animate-pulse print:hidden" />
-              <span aria-hidden="true" className="pointer-events-none absolute top-1.5 right-1.5 size-4 border-t-[3px] border-e-[3px] border-brand-accent motion-safe:animate-pulse print:hidden" />
-              <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 left-1.5 size-4 border-b-[3px] border-s-[3px] border-brand-accent motion-safe:animate-pulse print:hidden" />
-              <span aria-hidden="true" className="pointer-events-none absolute right-1.5 bottom-1.5 size-4 border-e-[3px] border-b-[3px] border-brand-accent motion-safe:animate-pulse print:hidden" />
+              <span aria-hidden="true" className="pointer-events-none absolute top-1.5 left-1.5 size-4 border-t-[3px] border-s-[3px] border-brand-accent print:hidden" />
+              <span aria-hidden="true" className="pointer-events-none absolute top-1.5 right-1.5 size-4 border-t-[3px] border-e-[3px] border-brand-accent print:hidden" />
+              <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 left-1.5 size-4 border-b-[3px] border-s-[3px] border-brand-accent print:hidden" />
+              <span aria-hidden="true" className="pointer-events-none absolute right-1.5 bottom-1.5 size-4 border-e-[3px] border-b-[3px] border-brand-accent print:hidden" />
               <img
                 src={image}
                 width="300"
@@ -71,7 +71,7 @@ export default async function CardPage({ searchParams }) {
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-brand-surface px-3 py-0.5 font-sans text-xs font-semibold text-brand-ink print:hidden">
-                <span aria-hidden="true" className="size-2 rounded-full bg-brand-primary motion-safe:animate-pulse motion-reduce:animate-none" />
+                <span aria-hidden="true" className="size-2 rounded-full bg-brand-primary" />
                 Lista para lectura en puerta
               </span>
               <p className="rounded-sm bg-brand-panel px-3 py-1 text-sm font-bold text-brand-ink print:bg-white print:text-black">

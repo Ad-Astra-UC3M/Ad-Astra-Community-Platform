@@ -9,13 +9,13 @@
  * de pantalla es instantáneo y el raíl no se anima.
  */
 
-import { CheckmarkCircle02Icon, Mail01Icon, QrCode01Icon, Calendar03Icon } from "@hugeicons/core-free-icons";
+import { Calendar03Icon, Mail01Icon, QrCode01Icon } from "@hugeicons/core-free-icons";
 import { AnimatePresence, MotionConfig, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
 import { accentRibbonBaseClassName, PortalIcon } from "../portal-ui";
+import { screens, screenTitles } from "./journey-screens";
 
-const easeAstra = [0.19, 1, 0.22, 1];
 
 const workflowSteps = [
   {
@@ -41,121 +41,6 @@ const workflowSteps = [
   },
 ];
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 12 },
-  shown: (index) => ({ opacity: 1, y: 0, transition: { delay: 0.08 + index * 0.09, duration: 0.5, ease: easeAstra } }),
-};
-
-/**
- * Elemento interno de una pantalla que entra escalonado al cambiar de paso.
- * @param props.index Posición en la secuencia de entrada.
- * @param props.className Clases del bloque.
- * @param props.children Contenido.
- * @returns `motion.div` con variantes compartidas.
- */
-function Beat({ index, className = "", children }) {
-  return (
-    <motion.div custom={index} variants={itemVariants} className={className}>
-      {children}
-    </motion.div>
-  );
-}
-
-/** Pantalla ilustrativa del alta: correo institucional y código de seis dígitos. */
-function VerifyScreen() {
-  return (
-    <div className="grid gap-3">
-      <Beat index={0} className="grid gap-1">
-        <span className="font-sans text-xs font-bold text-brand-primary">Correo institucional</span>
-        <span className="rounded-[4px] border border-brand-control bg-brand-surface px-3 py-2 text-[0.95rem] text-brand-ink/80 [overflow-wrap:anywhere]">
-          tu.nombre@alumnos.uc3m.es
-        </span>
-      </Beat>
-      <Beat index={1} className="grid gap-1.5">
-        <span className="font-sans text-xs font-bold text-brand-primary">Código de verificación</span>
-        <span className="grid grid-cols-6 gap-1.5">
-          {Array.from({ length: 6 }, (_, index) => (
-            <motion.span
-              key={index}
-              variants={{ hidden: { scale: 0.6, opacity: 0 }, shown: { scale: 1, opacity: 1, transition: { delay: 0.25 + index * 0.06, type: "spring", stiffness: 420, damping: 22 } } }}
-              className="grid aspect-square place-items-center rounded-[4px] border border-brand-primary bg-brand-panel font-display text-sm text-brand-primary"
-            >
-              •
-            </motion.span>
-          ))}
-        </span>
-      </Beat>
-      <Beat index={4} className="inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-accent px-3 py-1 font-sans text-xs font-bold text-brand-ink">
-        <PortalIcon icon={CheckmarkCircle02Icon} size={14} />
-        Cuenta verificada
-      </Beat>
-    </div>
-  );
-}
-
-/** Pantalla ilustrativa de reserva: dos franjas y una plaza confirmada, sin cifras inventadas. */
-function ReserveScreen() {
-  return (
-    <div className="grid gap-2.5">
-      {["Turno de mañana", "Turno de tarde"].map((label, index) => (
-        <Beat
-          key={label}
-          index={index}
-          className={
-            "flex items-center justify-between gap-3 rounded-md border p-3 " +
-            (index === 0 ? "border-brand-primary bg-brand-surface ring-2 ring-brand-primary/15" : "border-brand-line bg-brand-surface/70")
-          }
-        >
-          <span className="grid gap-0.5">
-            <strong className="text-[0.98rem] text-brand-ink">{label}</strong>
-            <span className="font-sans text-xs text-brand-ink/70">Aforo limitado por turno</span>
-          </span>
-          <span
-            className={
-              "shrink-0 rounded-full px-2.5 py-0.5 font-sans text-xs font-bold " +
-              (index === 0 ? "bg-brand-accent text-brand-ink" : "bg-brand-panel text-brand-primary")
-            }
-          >
-            {index === 0 ? "Reservado" : "Disponible"}
-          </span>
-        </Beat>
-      ))}
-      <Beat index={2} className="grid gap-1.5 pt-1">
-        <span className="font-sans text-xs font-bold text-brand-ink">Ocupación del turno</span>
-        <span className="h-2 overflow-hidden rounded-full bg-brand-panel">
-          <motion.span
-            className="block h-full w-2/3 origin-left rounded-full bg-brand-primary"
-            variants={{ hidden: { scaleX: 0 }, shown: { scaleX: 1, transition: { delay: 0.35, duration: 0.9, ease: easeAstra } } }}
-          />
-        </span>
-      </Beat>
-    </div>
-  );
-}
-
-/** Pantalla ilustrativa del pase QR con lectura validada. */
-function ScanScreen() {
-  return (
-    <div className="grid justify-items-center gap-3">
-      <Beat index={0} className="relative grid place-items-center rounded-lg border-2 border-brand-ink bg-brand-surface p-4">
-        <span aria-hidden="true" className="absolute top-1.5 left-1.5 size-3 border-t-[3px] border-s-[3px] border-brand-accent" />
-        <span aria-hidden="true" className="absolute top-1.5 right-1.5 size-3 border-t-[3px] border-e-[3px] border-brand-accent" />
-        <span aria-hidden="true" className="absolute bottom-1.5 left-1.5 size-3 border-b-[3px] border-s-[3px] border-brand-accent" />
-        <span aria-hidden="true" className="absolute right-1.5 bottom-1.5 size-3 border-e-[3px] border-b-[3px] border-brand-accent" />
-        <PortalIcon icon={QrCode01Icon} size={92} className="text-brand-ink" />
-        <span className="absolute inset-x-3 top-1/2 h-0.5 -translate-y-1/2 bg-brand-primary/40 motion-safe:animate-[astra-qr-scan_2.6s_ease-in-out_infinite] motion-reduce:hidden" />
-      </Beat>
-      <Beat index={2} className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent px-3 py-1 font-sans text-xs font-bold text-brand-ink">
-        <PortalIcon icon={CheckmarkCircle02Icon} size={14} />
-        Asistencia validada
-      </Beat>
-    </div>
-  );
-}
-
-const screens = [VerifyScreen, ReserveScreen, ScanScreen];
-const screenTitles = ["Alta en Comunidad", "Mis turnos", "Tarjeta QR"];
-
 /**
  * Marco de dispositivo con barra de título y la pantalla del paso indicado.
  * @param props.index Paso que se muestra.
@@ -165,20 +50,16 @@ const screenTitles = ["Alta en Comunidad", "Mis turnos", "Tarjeta QR"];
 function DeviceFrame({ index, animateChange = true }) {
   const Screen = screens[index];
   return (
-    <div aria-hidden="true" className="overflow-hidden rounded-xl border border-brand-ink bg-brand-ink p-1.5 shadow-[0_30px_60px_-30px_rgb(47_51_103/0.7)]">
-      <div className="flex items-center justify-between px-3 py-2 font-sans text-[0.7rem] font-bold tracking-wide text-brand-soft uppercase">
-        <span className="flex gap-1.5">
-          <span className="size-2 rounded-full bg-brand-accent" />
-          <span className="size-2 rounded-full bg-brand-secondary" />
-          <span className="size-2 rounded-full bg-brand-soft/60" />
-        </span>
+    <div aria-hidden="true" className="overflow-hidden rounded-lg border border-brand-ink bg-brand-ink p-1.5">
+      <div className="flex items-center justify-between px-3 py-2 font-sans text-xs font-bold text-brand-soft">
+        <span>Comunidad</span>
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={index}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.25 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18 }}
           >
             {screenTitles[index]}
           </motion.span>

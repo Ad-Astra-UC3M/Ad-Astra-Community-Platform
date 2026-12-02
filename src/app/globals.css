@@ -70,9 +70,28 @@
 
   h1 {
     color: var(--color-brand-ink);
-    font-size: clamp(1.45rem, 3.25vw, 2.75rem);
+    font-size: 1.45rem;
     line-height: 1.12;
     text-wrap: balance;
+  }
+
+  /* Escala por puntos de corte, no por `vw`: DESIGN.md fija tamaños de titular estables entre anchos. */
+  @media (min-width: 40rem) {
+    h1 {
+      font-size: 1.9rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    h1 {
+      font-size: 2.35rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    h1 {
+      font-size: 2.75rem;
+    }
   }
 
   #main-content h1::after {
@@ -172,17 +191,18 @@
 }
 
 /*
- * Coreografía de movimiento de Comunidad. Las entradas son animaciones CSS con `both`: se ejecutan sin JavaScript
- * y terminan siempre visibles. Los componentes las aplican con la variante `motion-safe:` de Tailwind, de modo que
- * con `prefers-reduced-motion: reduce` el contenido aparece directamente en su estado final.
+ * Coreografía de movimiento de Comunidad. Revisada contra el manual de identidad y la lista anti «AI slop»:
+ * - Las entradas solo mueven `transform`; nunca parten de `opacity: 0`, así que el contenido se lee desde el primer
+ *   pintado, sin JavaScript y aunque la animación no llegue a ejecutarse.
+ * - No hay bucles decorativos. Las únicas animaciones repetidas son funcionales (indicador de envío) y el barrido
+ *   del QR, que se reproduce una sola vez.
+ * - Los componentes las aplican con `motion-safe:`; el bloque final anula cualquier resto con movimiento reducido.
  */
 @keyframes astra-rise {
   from {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -198,33 +218,18 @@
 
 @keyframes astra-nav-in {
   from {
-    opacity: 0;
-    transform: translate3d(0, -24px, 0);
+    transform: translate3d(0, -12px, 0);
   }
   to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes astra-page-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-  to {
-    opacity: 1;
     transform: none;
   }
 }
 
 @keyframes astra-pop {
   from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.94);
+    transform: translate3d(0, 8px, 0) scale(0.98);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -235,24 +240,6 @@
   }
   to {
     clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  }
-}
-
-@keyframes astra-wipe-left {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes astra-settle {
-  from {
-    transform: scale(1.14);
-  }
-  to {
-    transform: scale(1);
   }
 }
 
@@ -274,45 +261,6 @@
   }
 }
 
-@keyframes astra-bob {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -7px, 0);
-  }
-}
-
-@keyframes astra-twinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-
-/* Órbita elíptica sin `offset-path`: dos ejes con `ease-in-out` desfasados un cuarto de periodo. */
-@keyframes astra-orbit-x {
-  from {
-    transform: translateX(calc(var(--orbit-rx, 120px) * -1));
-  }
-  to {
-    transform: translateX(var(--orbit-rx, 120px));
-  }
-}
-
-@keyframes astra-orbit-y {
-  from {
-    transform: translateY(calc(var(--orbit-ry, 40px) * -1));
-  }
-  to {
-    transform: translateY(var(--orbit-ry, 40px));
-  }
-}
-
 @keyframes astra-bar-in {
   from {
     transform: skewX(-24deg) scaleX(0);
@@ -328,83 +276,14 @@
   }
 }
 
-@keyframes astra-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes astra-shimmer {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes astra-word-light {
-  from {
-    opacity: 0.22;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes astra-scroll-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes astra-view-rise {
-  from {
-    opacity: 0.001;
-    transform: translate3d(0, 36px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/*
- * Animaciones ligadas al desplazamiento con `animation-timeline` (CSS nativo, sin JavaScript). Solo se activan si el
- * navegador las soporta y no se pide movimiento reducido; en otro caso, el texto y las tarjetas quedan opacos.
- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .astra-scroll-words > span {
-      animation: astra-word-light linear both;
-      animation-timeline: view();
-      animation-range: entry 20% cover 42%;
-    }
-
-    .astra-view-rise {
-      animation: astra-view-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-
-    .astra-scroll-progress {
-      animation: astra-scroll-progress linear both;
-      animation-timeline: scroll(root block);
-    }
-  }
-}
-
-@supports not (animation-timeline: view()) {
-  .astra-scroll-progress {
-    display: none;
-  }
-}
-
+/* Red de seguridad: con movimiento reducido, cualquier animación o transición termina al instante. */
 @media (prefers-reduced-motion: reduce) {
-  .astra-scroll-progress {
-    display: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

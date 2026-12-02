@@ -20,7 +20,7 @@ export default function RouteError({ reset }) {
   return (
     <main className={pageClassName}>
       <div className={portalBlueprintPanelClassName + " max-w-2xl gap-5 p-6 sm:p-8"} role="alert">
-        <OrbitalMotif className="h-12 w-24 text-brand-primary/60 motion-safe:animate-[astra-bob_4s_ease-in-out_infinite]" />
+        <OrbitalMotif className="h-12 w-24 text-brand-primary/60" />
         <h1>Algo ha fallado</h1>
         <p className="max-w-[52ch]">
           No hemos podido cargar esta página. Puedes volver a intentarlo o regresar al inicio.

@@ -94,7 +94,7 @@ export function CommunityPillars() {
                 loading="lazy"
                 className="size-full object-cover transition-transform duration-500 ease-astra motion-safe:group-hover:scale-[1.03]"
               />
-              <span className="absolute top-3 right-3 rounded-sm border border-brand-soft/60 bg-brand-ink/90 px-2.5 py-0.5 font-sans text-[0.7rem] font-bold tracking-wider text-brand-accent uppercase">
+              <span className="absolute top-3 right-3 rounded-sm border border-brand-soft/60 bg-brand-ink/90 px-2.5 py-0.5 font-sans text-[0.7rem] font-bold text-brand-accent uppercase">
                 VISUAL CONCEPTUAL
               </span>
             </div>
@@ -136,7 +136,7 @@ export function CommunityPillars() {
             className="group grid overflow-hidden rounded-lg border border-brand-line bg-brand-soft/30 transition-all duration-200 hover:border-brand-primary hover:shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:col-span-7"
           >
             <div className="grid content-center gap-2.5 p-5 sm:p-6">
-              <span className="font-sans text-xs font-bold tracking-wide text-brand-primary uppercase">
+              <span className="font-sans text-xs font-bold text-brand-primary uppercase">
                 Identidad y privacidad UC3M
               </span>
               <h3 className="text-xl text-brand-ink">Acceso universitario y cesión voluntaria de perfil</h3>

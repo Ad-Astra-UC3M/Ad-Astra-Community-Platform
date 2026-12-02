@@ -21,7 +21,7 @@ export function AvatarShowcase() {
     <section aria-labelledby="avatar-showcase-heading" className="grid min-w-0 gap-4 rounded-lg border border-brand-line bg-brand-panel/60 p-5 sm:p-7">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="grid min-w-0 gap-2">
-          <span className="font-sans text-xs font-bold tracking-wide text-brand-primary uppercase">
+          <span className="font-sans text-xs font-bold text-brand-primary uppercase">
             Identidad visual integrada
           </span>
           <TextSpanWrapper2

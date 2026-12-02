@@ -1,7 +1,7 @@
 // Los botones comparten una respuesta táctil: color y elevación con `ease-astra` y una ligera compresión al
 // pulsar. La compresión solo usa `transform`, no altera el tamaño del objetivo táctil (mín. 48 px).
 const buttonClass =
-  "inline-flex min-h-12 max-w-full cursor-pointer items-center justify-center gap-2 justify-self-start rounded-[4px] border px-5 py-2.5 text-center font-display text-[0.79rem] leading-snug uppercase no-underline transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-astra active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100";
+  "inline-flex min-h-12 max-w-full cursor-pointer items-center justify-center gap-2 justify-self-start rounded-[4px] border px-5 py-2.5 text-center font-display text-[0.79rem] leading-snug uppercase no-underline transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-astra motion-safe:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100";
 
 export const primaryButtonClass =
   buttonClass + " border-brand-primary bg-brand-primary text-brand-surface hover:border-brand-ink hover:bg-brand-ink hover:text-brand-surface";

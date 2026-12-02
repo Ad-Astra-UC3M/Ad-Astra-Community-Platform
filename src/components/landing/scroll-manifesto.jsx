@@ -1,21 +1,25 @@
 /**
- * @file Declaración de la portada que se ilumina palabra a palabra al desplazarse. Usa `animation-timeline: view()`
- * de CSS (`.astra-scroll-words` en `globals.css`): no necesita JavaScript, no deja texto atenuado en navegadores sin
- * soporte y se desactiva con movimiento reducido.
+ * @file Declaración de valor de la portada. Es texto estático a propósito: el relato de incorporación
+ * (`JourneyStory`) ya es la pieza ligada al desplazamiento, y acumular efectos de scroll en una misma página es
+ * una de las señales de plantilla que la revisión anti «AI slop» pidió evitar. El amarillo, escaso por norma de la
+ * marca, subraya solo las dos ideas que diferencian Comunidad.
  */
 
 import { accentRibbonBaseClassName } from "../portal-ui";
 
-// Cada entrada es una palabra; las marcadas con `strong` reciben el subrayado amarillo de la marca.
-const statement = [
-  ["Comunidad"], ["es"], ["la"], ["puerta"], ["digital"], ["de"], ["Ad"], ["Astra"], ["UC3M:"],
-  ["te"], ["apuntas", true], ["a"], ["lo"], ["que"], ["organizamos,"], ["llevas"], ["tu"], ["tarjeta", true], ["QR", true],
-  ["a"], ["cada"], ["encuentro,"], ["guardas"], ["las"], ["oportunidades", true], ["que"], ["te"], ["interesan"],
-  ["y"], ["decides"], ["qué"], ["compartes", true], ["de"], ["tu"], ["perfil."],
-];
+/**
+ * Palabra subrayada con el amarillo de la marca.
+ * @param props.children Texto que se resalta.
+ * @returns `<span>` con subrayado bajo en amarillo y texto en azul oficial.
+ */
+function Mark({ children }) {
+  return (
+    <span className="bg-[linear-gradient(transparent_68%,var(--color-brand-accent)_68%)] text-brand-primary">{children}</span>
+  );
+}
 
 /**
- * Renderiza la declaración de valor con iluminación ligada al scroll.
+ * Renderiza la declaración de valor de Comunidad.
  * @returns Sección `<section>` con cinta y párrafo de gran tamaño.
  */
 export function ScrollManifesto() {
@@ -24,16 +28,10 @@ export function ScrollManifesto() {
       <h2 id="manifesto-heading" className={accentRibbonBaseClassName + " px-3.5 py-1 text-[0.72rem]"}>
         Qué es Comunidad
       </h2>
-      <p className="astra-scroll-words max-w-[30ch] font-serif text-[1.65rem] leading-[1.28] font-bold text-brand-ink sm:text-[2.2rem] lg:max-w-[34ch] lg:text-[2.85rem]">
-        {statement.map(([word, strong], index) => (
-          <span key={index}>
-            {strong ? (
-              <span className="bg-[linear-gradient(transparent_68%,rgb(255_219_90/0.85)_68%)] text-brand-primary">{word}</span>
-            ) : (
-              word
-            )}{" "}
-          </span>
-        ))}
+      <p className="max-w-[30ch] font-serif text-[1.65rem] leading-[1.28] font-bold text-brand-ink sm:text-[2.2rem] lg:max-w-[34ch] lg:text-[2.85rem]">
+        Comunidad es la puerta digital de Ad Astra UC3M: te apuntas a lo que organizamos, llevas tu{" "}
+        <Mark>tarjeta QR</Mark> a cada encuentro, guardas las oportunidades que te interesan y decides qué{" "}
+        <Mark>compartes</Mark> de tu perfil.
       </p>
     </section>
   );

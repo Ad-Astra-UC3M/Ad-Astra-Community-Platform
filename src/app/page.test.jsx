@@ -41,8 +41,8 @@ test("la portada presenta los tres proyectos reales de la asociación con lámin
   assert.doesNotMatch(html, /Rocket A4/i);
   assert.equal(html.match(/Visual conceptual/gi)?.length >= 4, true);
   assert.match(html, /aria-labelledby="manifesto-heading"/);
-  assert.match(html, /class="astra-scroll-words/);
-  assert.match(html, /aria-label="Tu recorrido en Comunidad"/);
+  // La declaración es estática: el relato de incorporación es el único efecto ligado al scroll.
+  assert.doesNotMatch(html, /astra-scroll-words|astra-view-rise|astra-scroll-progress/);
 });
 
 test("ninguna entrada de la portada deja contenido oculto en el HTML del servidor", () => {
@@ -50,5 +50,5 @@ test("ninguna entrada de la portada deja contenido oculto en el HTML del servido
   // Las entradas del hero son animaciones CSS bajo `motion-safe:`; el HTML inicial no fija opacidades nulas.
   assert.doesNotMatch(html, /style="[^"]*opacity:\s*0[;"]/);
   assert.doesNotMatch(html, /class="[^"]*(?<!motion-safe:)\banimate-\[astra-rise/);
-  assert.match(html, /motion-safe:animate-\[astra-rise_0\.8s_var\(--ease-astra\)_both\]/);
+  assert.match(html, /motion-safe:animate-\[astra-rise_0\.6s_var\(--ease-astra\)_both\]/);
 });

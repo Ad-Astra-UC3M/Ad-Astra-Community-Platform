@@ -77,8 +77,8 @@ export default async function HomePage() {
           </Link>
         </div>
         <figure className={heroImageClass}>
-          <div className="absolute inset-0 overflow-hidden motion-safe:animate-[astra-wipe-left_1.1s_var(--ease-astra)_0.1s_both]">
-            <div className="absolute inset-0 motion-safe:animate-[astra-settle_1.8s_var(--ease-astra)_0.1s_both]">
+          <div className="absolute inset-0 overflow-hidden">
+            <div className="absolute inset-0">
               <Image
                 src="/brand/rocket-sunset.webp"
                 alt="Cohete universitario sobre una rampa al atardecer"

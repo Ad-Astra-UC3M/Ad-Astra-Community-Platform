@@ -73,7 +73,7 @@ export function HomeShortcuts({ showAdmin = false }) {
             <Link
               href={href}
               className={
-                "group/shortcut grid h-full min-h-[5.2rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-sm border border-brand-line border-s-4 border-s-brand-primary p-3.5 text-brand-ink no-underline transition-all duration-200 ease-astra hover:border-brand-primary hover:bg-brand-panel hover:shadow-[0_10px_24px_-16px_rgb(47_51_103/0.6)] active:scale-[0.985] motion-safe:hover:-translate-y-0.5 motion-reduce:transform-none sm:p-4 " +
+                "group/shortcut grid h-full min-h-[5.2rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-sm border border-brand-line border-s-4 border-s-brand-primary p-3.5 text-brand-ink no-underline transition-all duration-200 ease-astra hover:border-brand-primary hover:bg-brand-panel active:scale-[0.985] motion-reduce:transform-none sm:p-4 " +
                 (highlighted ? "bg-brand-soft/30" : "bg-brand-surface")
               }
             >

@@ -3,7 +3,6 @@
  * proceden de `projectsPreviewData.js` del repositorio `Ad-Astra-Landing-page`; las imágenes son láminas
  * conceptuales y se etiquetan como tales. No atribuye resultados ni promete actividades concretas.
  *
- * Las tarjetas suben al entrar en pantalla con `animation-timeline: view()` (`.astra-view-rise`), sin JavaScript.
  */
 
 import AnimatedWordmark from "../../institutional/components/brand/AnimatedWordmark";
@@ -66,7 +65,7 @@ export function MissionProjects() {
 
       <ul className="grid gap-4 md:grid-cols-3">
         {projects.map((project) => (
-          <li key={project.slug} className="astra-view-rise min-w-0">
+          <li key={project.slug} className="min-w-0">
             <article className="group grid h-full overflow-hidden rounded-lg border border-brand-soft/25 bg-brand-surface/[0.04] transition-[transform,border-color,background-color] duration-300 ease-astra hover:border-brand-accent/70 hover:bg-brand-surface/[0.07] motion-safe:hover:-translate-y-1">
               <div className="relative aspect-[16/10] overflow-hidden">
                 <img
@@ -78,12 +77,12 @@ export function MissionProjects() {
                   decoding="async"
                   className="size-full object-cover transition-transform duration-700 ease-astra motion-safe:group-hover:scale-[1.06]"
                 />
-                <span className="absolute top-3 right-3 rounded-sm border border-brand-soft/60 bg-brand-ink/90 px-2 py-0.5 font-sans text-[0.65rem] font-bold tracking-wider text-brand-accent uppercase">
+                <span className="absolute top-3 right-3 rounded-sm border border-brand-soft/60 bg-brand-ink/90 px-2 py-0.5 font-sans text-[0.65rem] font-bold text-brand-accent uppercase">
                   Visual conceptual
                 </span>
               </div>
               <div className="grid content-start gap-2 p-5">
-                <p className="font-sans text-xs font-bold tracking-wide text-brand-soft uppercase">{project.topHeading}</p>
+                <p className="font-sans text-xs font-bold text-brand-soft uppercase">{project.topHeading}</p>
                 <h3 className="font-display text-xl font-normal text-brand-surface uppercase">{project.name}</h3>
                 <p className="text-[0.98rem] text-brand-soft">{project.longName}</p>
                 <ul aria-label={`Áreas de ${project.name}`} className="flex flex-wrap gap-1.5 pt-1">

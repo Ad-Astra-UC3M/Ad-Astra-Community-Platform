@@ -55,7 +55,7 @@ function ActivityListCard({ activity, featured = false, visualIndex = 0 }) {
   return (
     <article
       className={
-        "group/card grid min-w-0 gap-5 transition-[border-color,box-shadow,transform] duration-300 ease-astra hover:border-brand-primary hover:shadow-[0_18px_40px_-28px_rgb(47_51_103/0.7)] motion-safe:hover:-translate-y-0.5 motion-safe:animate-[astra-rise_0.7s_var(--ease-astra)_both] " +
+        "group/card grid min-w-0 gap-5 transition-colors duration-300 ease-astra hover:border-brand-primary motion-safe:animate-[astra-rise_0.7s_var(--ease-astra)_both] " +
         (featured
           ? "items-center rounded-lg border border-brand-line bg-brand-panel/55 p-4 sm:p-6 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]"
           : "content-start rounded-lg border border-brand-line bg-brand-surface p-4 sm:p-5")
