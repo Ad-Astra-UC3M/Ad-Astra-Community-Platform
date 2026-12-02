@@ -162,7 +162,9 @@ test("CA-06, CA-10 y CA-11: alta en puerta, confirmación manual, actividad con 
 
   // CA-10: inscripción manual en puerta (deja en Apuntado) + confirmación manual separada con auditoría
   await page.goto("/admin");
-  await page.getByRole("link", { name: /Validar Grupo A/i }).click();
+  // El panel solo muestra los próximos turnos; el listado completo está en /admin/attendance.
+  await page.goto("/admin/attendance");
+  await page.getByRole("link", { name: /Validar Grupo A/i }).first().click();
   const doorSelect = page.getByLabel("Cuenta activa a inscribir");
   const studentOptionValue = await doorSelect
     .locator("option", { hasText: email })

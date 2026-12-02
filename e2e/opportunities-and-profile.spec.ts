@@ -65,7 +65,9 @@ test("turno único con imágenes ordenadas, cambio atómico de turno y reemisió
   await signOut(page);
   await signInAs(page, E2E_ACCOUNTS.admin);
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole("link", { name: /Validar Grupo B/i }).click();
+  // El panel solo muestra los próximos turnos; el listado completo está en /admin/attendance.
+  await page.goto("/admin/attendance");
+  await page.getByRole("link", { name: /Validar Grupo B/i }).first().click();
 
   await page.getByLabel("Código de la tarjeta").fill(firstToken);
   await page.getByRole("button", { name: "Validar tarjeta" }).click();

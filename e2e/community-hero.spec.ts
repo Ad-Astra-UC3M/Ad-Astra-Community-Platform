@@ -12,6 +12,16 @@ test("el fondo del hero continúa sin junta hasta la diagonal", async ({ page },
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
     if (width < 768) continue;
 
+    // La costura se mide en reposo: espera a que terminen las entradas finitas del hero (la órbita gira una vez y
+    // la diagonal se dibuja al cargar); los bucles infinitos del pie no cuentan.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+          .map((animation) => animation.finished.catch(() => undefined)),
+      ),
+    );
     const box = await photo.boundingBox();
     expect(box).not.toBeNull();
     // Cruza la antigua junta vertical, lejos del texto y de la diagonal amarilla.
