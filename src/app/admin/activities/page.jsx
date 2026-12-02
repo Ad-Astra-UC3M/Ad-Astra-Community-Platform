@@ -1,10 +1,18 @@
 /**
  * @file Página de App Router para `/admin/activities`. Muestra las actividades y los formularios de
- * edición tras comprobar la capacidad correspondiente.
+ * edición tras comprobar la capacidad correspondiente. El alta va plegada arriba y cada actividad es una fila
+ * resumen plegable ordenada por fecha, para que el listado no se funda en un único bloque de información.
  */
 
 import { BackLink } from "../../../components/back-link";
-import { inputClass, primaryButtonClass, secondaryButtonClass } from "../../../components/form-styles";
+import { ConfirmSubmitButton } from "../../../components/confirm-submit-button";
+import {
+  compactButtonClass,
+  dangerButtonClass,
+  inputClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+} from "../../../components/form-styles";
 import { PageHeading, pageClassName } from "../../../components/page-layout";
 import { portalAlertClassName, portalFeedbackClassName, portalPanelClassName } from "../../../components/portal-ui";
 import TextSpanWrapper2 from "../../../institutional/components/ui/TextSpanWrapper2";
@@ -20,19 +28,19 @@ import {
 
 export const metadata = { title: "Gestión de actividades" };
 
-const dateTimeFormat = new Intl.DateTimeFormat("es-ES", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Europe/Madrid",
-});
+const shortDateFormat = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
+const timeFormat = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
 
 const statusLabels = {
   draft: "Borrador",
   published: "Publicada",
   archived: "Archivada",
+};
+
+const statusBadgeClass = {
+  published: "border-brand-line bg-brand-panel text-brand-ink",
+  draft: "border-brand-primary bg-brand-surface text-brand-primary",
+  archived: "border-brand-ink bg-brand-ink text-brand-surface",
 };
 
 const statusMessages = new Map([
@@ -69,6 +77,17 @@ const errorMessages = new Map([
   ["missing_shift", "No se encontró el turno indicado."],
 ]);
 
+// Errores que solo produce el formulario de alta: con ellos el formulario aparece abierto para corregirlo.
+const createErrors = new Set([
+  "missing_fields",
+  "invalid_status",
+  "invalid_slug",
+  "duplicate_slug",
+  "invalid_external_url",
+  "invalid_image_url",
+  "missing_image_alt",
+]);
+
 /**
  * Propone a `AdminActivitiesPage` las horas de inicio y fin para los formularios de turno.
  * @param offsetHours Horas que se suman al instante actual antes de leer la fecha y hora locales del
@@ -86,8 +105,235 @@ function defaultDateTimeInput(offsetHours) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:00`;
 }
 
+/**
+ * Devuelve el inicio del primer turno de una actividad para ordenar el listado.
+ * @param activity Actividad con `shifts`.
+ * @returns Milisegundos del primer inicio, o infinito si no tiene turnos.
+ */
+function firstStart(activity) {
+  const starts = activity.shifts.map((shift) => new Date(shift.startsAt).getTime());
+  return starts.length ? Math.min(...starts) : Number.POSITIVE_INFINITY;
+}
+
+/**
+ * Resume el rango de fechas de los turnos de una actividad.
+ * @param activity Actividad con `shifts`.
+ * @returns Texto como «16 dic» o «16 dic – 18 dic», o «Sin turnos».
+ */
+function dateRange(activity) {
+  if (activity.shifts.length === 0) return "Sin turnos";
+  const times = activity.shifts.map((shift) => new Date(shift.startsAt).getTime());
+  const first = shortDateFormat.format(new Date(Math.min(...times)));
+  const last = shortDateFormat.format(new Date(Math.max(...times)));
+  return first === last ? first : `${first} – ${last}`;
+}
+
 const fieldClass = "grid min-w-0 gap-1.5 font-bold";
+const helpClass = "text-sm font-normal";
 const textareaClass = `${inputClass} min-h-[5.5rem] resize-y`;
+const legendClass = "mb-3 font-serif text-lg font-bold text-brand-ink";
+
+/**
+ * Fila plegable de una actividad: el resumen (estado, título, fechas, turnos y ocupación) queda siempre visible y
+ * la edición se abre bajo demanda.
+ * @param props.activity Actividad con turnos e imágenes.
+ * @param props.defaultStart Inicio propuesto para un turno nuevo.
+ * @param props.defaultEnd Fin propuesto para un turno nuevo.
+ * @returns `<article>` con `<details>`.
+ */
+function ActivityRow({ activity, defaultStart, defaultEnd }) {
+  const reserved = activity.shifts.reduce((total, shift) => total + shift.reservedCount, 0);
+  const capacity = activity.shifts.every((shift) => shift.capacity !== null)
+    ? activity.shifts.reduce((total, shift) => total + shift.capacity, 0)
+    : null;
+  const shiftCount = activity.shifts.length === 1 ? "1 turno" : `${activity.shifts.length} turnos`;
+
+  return (
+    <article className="min-w-0 rounded-lg border border-brand-line bg-brand-surface">
+      <details className="group/row">
+        <summary className="grid min-h-16 cursor-pointer list-none items-center gap-x-4 gap-y-1 rounded-lg px-4 py-3 hover:bg-brand-panel sm:grid-cols-[auto_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden">
+          <span className={"w-fit rounded-sm border px-2 py-0.5 text-sm font-bold whitespace-nowrap " + statusBadgeClass[activity.status]}>
+            {statusLabels[activity.status]}
+          </span>
+          <span className="grid min-w-0">
+            <span className="font-serif text-lg leading-snug font-bold text-brand-ink">{activity.title}</span>
+            <span className="text-sm">
+              {dateRange(activity)} · {shiftCount} ·{" "}
+              <span className="tabular-nums">{capacity === null ? `${reserved} reservas` : `${reserved}/${capacity} plazas`}</span>
+            </span>
+          </span>
+          <span aria-hidden="true" className="hidden text-sm font-bold text-brand-primary sm:block">
+            <span className="group-open/row:hidden">Editar</span>
+            <span className="hidden group-open/row:inline">Cerrar</span>
+          </span>
+        </summary>
+
+        <div className="grid min-w-0 gap-6 border-t border-brand-line p-4 sm:p-5">
+          <div className="grid gap-1.5">
+            <p className="text-sm font-bold text-brand-primary">{activity.location}</p>
+            <p className="max-w-[70ch]">{activity.description}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="me-1 text-sm font-bold">Estado</span>
+            {activity.status !== "published" && (
+              <form action={setActivityStatusAction}>
+                <input type="hidden" name="activityId" value={activity.id} />
+                <input type="hidden" name="status" value="published" />
+                <button type="submit" className={secondaryButtonClass + compactButtonClass}>Publicar</button>
+              </form>
+            )}
+            {activity.status !== "draft" && (
+              <form action={setActivityStatusAction}>
+                <input type="hidden" name="activityId" value={activity.id} />
+                <input type="hidden" name="status" value="draft" />
+                <button type="submit" className={secondaryButtonClass + compactButtonClass}>Pasar a borrador</button>
+              </form>
+            )}
+            {activity.status !== "archived" && (
+              <form action={setActivityStatusAction}>
+                <input type="hidden" name="activityId" value={activity.id} />
+                <input type="hidden" name="status" value="archived" />
+                <ConfirmSubmitButton
+                  className={dangerButtonClass + compactButtonClass}
+                  message={`¿Archivar «${activity.title}»? Dejará de verse en el portal; se conservan reservas y asistencias.`}
+                >
+                  Archivar
+                </ConfirmSubmitButton>
+              </form>
+            )}
+          </div>
+
+          <section className="grid min-w-0 gap-1" aria-label={`Turnos de ${activity.title}`}>
+            <h3 className="border-b border-brand-line pb-1.5 font-serif text-base font-bold text-brand-ink">
+              Turnos ({activity.shifts.length})
+            </h3>
+            {activity.shifts.length > 0 ? (
+              <ul className="m-0 grid list-none p-0">
+                {activity.shifts.map((shift) => (
+                  <li
+                    className="grid items-center gap-3 border-b border-brand-line/60 py-3 last:border-b-0 md:grid-cols-[minmax(0,1fr)_auto_auto]"
+                    key={shift.id}
+                  >
+                    <div className="grid min-w-0">
+                      <strong>{shift.name}</strong>
+                      <span className="text-sm">
+                        {shortDateFormat.format(new Date(shift.startsAt))} · {timeFormat.format(new Date(shift.startsAt))}–
+                        {timeFormat.format(new Date(shift.endsAt))} ·{" "}
+                        <span className="tabular-nums">
+                          {shift.capacity === null
+                            ? `${shift.reservedCount} plazas · sin límite`
+                            : `${shift.reservedCount}/${shift.capacity} plazas`}
+                        </span>{" "}
+                        · {shift.attendedCount} asistencias
+                      </span>
+                    </div>
+                    <form action={updateShiftCapacityAction} className="flex items-center gap-2">
+                      <input type="hidden" name="shiftId" value={shift.id} />
+                      <label className="flex items-center gap-2 text-sm font-bold">
+                        <span aria-hidden="true">Aforo</span>
+                        <input
+                          className={inputClass + " min-h-10 w-24 py-1.5"}
+                          name="capacity"
+                          type="number"
+                          min={1}
+                          max={1000}
+                          defaultValue={shift.capacity ?? ""}
+                          placeholder="Sin límite"
+                          aria-label={`Nuevo aforo (${shift.name})`}
+                        />
+                      </label>
+                      <button type="submit" className={secondaryButtonClass + compactButtonClass}>Guardar</button>
+                    </form>
+                    <form action={deleteShiftAction}>
+                      <input type="hidden" name="shiftId" value={shift.id} />
+                      <ConfirmSubmitButton
+                        className={dangerButtonClass + compactButtonClass}
+                        ariaLabel={`Eliminar turno ${shift.name}`}
+                        message={`¿Eliminar el turno «${shift.name}»? Solo es posible si no tiene inscripciones ni historial.`}
+                      >
+                        Eliminar
+                      </ConfirmSubmitButton>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Sin turnos configurados.</p>
+            )}
+          </section>
+
+          <section className="grid min-w-0 gap-1.5" aria-label={`Imágenes de ${activity.title}`}>
+            <h3 className="border-b border-brand-line pb-1.5 font-serif text-base font-bold text-brand-ink">
+              Imágenes ({activity.images.length})
+            </h3>
+            {activity.images.length > 0 ? (
+              <ol className="m-0 grid list-none gap-1 p-0 text-sm">
+                {activity.images.map((img) => (
+                  <li key={img.position}>
+                    <strong>#{img.position}</strong> {img.imageAlt}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm">Sin imágenes.</p>
+            )}
+          </section>
+
+          <details className="min-w-0 rounded-md border border-brand-line bg-brand-panel">
+            <summary className="flex min-h-11 cursor-pointer items-center px-4 font-bold text-brand-primary">
+              Añadir turno o imagen
+            </summary>
+            <div className="grid min-w-0 gap-6 p-4 pt-1 lg:grid-cols-2">
+              <form action={addActivityShiftAction} className="grid min-w-0 content-start gap-3 sm:grid-cols-2">
+                <h4 className="font-serif font-bold text-brand-ink sm:col-span-2">Nuevo turno</h4>
+                <input type="hidden" name="activityId" value={activity.id} />
+                <label className={fieldClass}>
+                  Nombre del nuevo turno
+                  <input className={inputClass} name="name" type="text" required maxLength={80} placeholder="Ej.: Grupo B" />
+                </label>
+                <label className={fieldClass}>
+                  Aforo
+                  <input className={inputClass} name="capacity" type="number" min={1} max={1000} required defaultValue={10} />
+                </label>
+                <label className={fieldClass}>
+                  Inicio
+                  <input className={inputClass} name="startsAt" type="datetime-local" required defaultValue={defaultStart} />
+                </label>
+                <label className={fieldClass}>
+                  Fin
+                  <input className={inputClass} name="endsAt" type="datetime-local" required defaultValue={defaultEnd} />
+                </label>
+                <div className="sm:col-span-2">
+                  <button type="submit" className={secondaryButtonClass}>Añadir turno</button>
+                </div>
+              </form>
+              <form action={addActivityImageAction} className="grid min-w-0 content-start gap-3 sm:grid-cols-2">
+                <h4 className="font-serif font-bold text-brand-ink sm:col-span-2">Nueva imagen</h4>
+                <input type="hidden" name="activityId" value={activity.id} />
+                <label className={fieldClass + " sm:col-span-2"}>
+                  URL HTTPS de la imagen
+                  <input className={inputClass} name="imageUrl" type="url" required placeholder="https://www.adastrauc3m.es/og-image.png" />
+                </label>
+                <label className={fieldClass}>
+                  Texto alternativo
+                  <input className={inputClass} name="imageAlt" type="text" required maxLength={200} />
+                </label>
+                <label className={fieldClass}>
+                  Posición (1 = portada)
+                  <input className={inputClass} name="position" type="number" min={1} required defaultValue={activity.images.length + 1} />
+                </label>
+                <div className="sm:col-span-2">
+                  <button type="submit" className={secondaryButtonClass}>Añadir imagen</button>
+                </div>
+              </form>
+            </div>
+          </details>
+        </div>
+      </details>
+    </article>
+  );
+}
 
 /**
  * Next.js llama a esta página de servidor. `listAdminActivities` exige `content_editing` antes de
@@ -95,7 +341,7 @@ const textareaClass = `${inputClass} min-h-[5.5rem] resize-y`;
  * @param props Propiedades de la página que proporciona Next.js.
  * @param props.searchParams Promesa con `status` o `error`, códigos que se traducen a avisos de la
  * operación.
- * @returns Los formularios de creación y edición y el listado de actividades y turnos.
+ * @returns El alta plegable y el listado de actividades como filas resumen.
  */
 export default async function AdminActivitiesPage({ searchParams }) {
   const resolvedSearch = await searchParams;
@@ -107,6 +353,8 @@ export default async function AdminActivitiesPage({ searchParams }) {
   const errorMessage = errorMessages.get(errorCode);
   const defaultStart = defaultDateTimeInput(48);
   const defaultEnd = defaultDateTimeInput(50);
+  const createFormOpen = activities.length === 0 || createErrors.has(errorCode);
+  const sortedActivities = [...activities].sort((a, b) => firstStart(a) - firstStart(b));
 
   return (
     <main className={pageClassName}>
@@ -114,7 +362,7 @@ export default async function AdminActivitiesPage({ searchParams }) {
       <PageHeading
         eyebrow="Edición de contenido"
         title="Actividades y turnos"
-        description="Crea actividades con turno «normal» por defecto o turnos múltiples, ajusta aforos sin afectar reservas existentes y gestiona su estado de publicación."
+        description="Crea actividades, ajusta aforos sin afectar a las reservas existentes y gestiona su publicación."
       />
 
       {statusMessage && (
@@ -128,15 +376,22 @@ export default async function AdminActivitiesPage({ searchParams }) {
         </p>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]">
-        <section className={portalPanelClassName} aria-label="Crear nueva actividad">
-          <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-xl">
-            Nueva actividad
-          </TextSpanWrapper2>
-          <form action={createAdminActivityAction} className="grid min-w-0 gap-4 sm:grid-cols-2">
+      <details className={portalPanelClassName + " group/new"} open={createFormOpen}>
+        <summary className="flex min-h-12 w-fit cursor-pointer list-none items-center gap-3 font-display text-[0.85rem] text-brand-primary uppercase [&::-webkit-details-marker]:hidden">
+          <span
+            aria-hidden="true"
+            className="grid size-7 place-items-center rounded-sm bg-brand-primary font-sans text-lg leading-none text-brand-surface group-open/new:rotate-45 motion-safe:transition-transform"
+          >
+            +
+          </span>
+          Nueva actividad
+        </summary>
+        <form action={createAdminActivityAction} className="grid min-w-0 gap-6 border-t border-brand-line pt-5">
+          <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2">
+            <legend className={legendClass}>Actividad</legend>
             <label className={fieldClass + " sm:col-span-2"}>
               Título
-              <input className={inputClass} name="title" type="text" required maxLength={160} placeholder="Ejemplo: Seminario de propulsión" />
+              <input className={inputClass} name="title" type="text" required maxLength={160} placeholder="Ej.: Seminario de propulsión" />
             </label>
             <label className={fieldClass + " sm:col-span-2"}>
               Descripción
@@ -144,7 +399,7 @@ export default async function AdminActivitiesPage({ searchParams }) {
             </label>
             <label className={fieldClass}>
               Ubicación
-              <input className={inputClass} name="location" type="text" required maxLength={160} placeholder="Campus de Leganés" />
+              <input className={inputClass} name="location" type="text" required maxLength={160} placeholder="Ej.: Campus de Leganés" />
             </label>
             <label className={fieldClass}>
               Estado inicial
@@ -153,9 +408,14 @@ export default async function AdminActivitiesPage({ searchParams }) {
                 <option value="draft">Borrador</option>
               </select>
             </label>
+          </fieldset>
+
+          <fieldset className="grid min-w-0 gap-4 border-t border-brand-line pt-5 sm:grid-cols-2">
+            <legend className={legendClass}>Primer turno</legend>
             <label className={fieldClass}>
-              Nombre del turno (opcional; si se deja vacío se crea como «normal»)
+              Nombre del turno
               <input className={inputClass} name="shiftName" type="text" maxLength={80} placeholder="normal" />
+              <span className={helpClass}>Opcional. Si lo dejas vacío se llama «normal».</span>
             </label>
             <label className={fieldClass}>
               Aforo del turno
@@ -169,192 +429,46 @@ export default async function AdminActivitiesPage({ searchParams }) {
               Fin del turno
               <input className={inputClass} name="endsAt" type="datetime-local" required defaultValue={defaultEnd} />
             </label>
-            <label className={fieldClass}>
-              Imagen de portada (URL HTTPS opcional)
-              <input className={inputClass} name="imageUrl1" type="url" placeholder="https://www.adastrauc3m.es/og-image.png" />
-            </label>
-            <label className={fieldClass}>
-              Texto alternativo de la portada (obligatorio si indicas imagen)
-              <input className={inputClass} name="imageAlt1" type="text" maxLength={200} />
-            </label>
-            <label className={fieldClass}>
-              Segunda imagen (URL HTTPS opcional)
-              <input className={inputClass} name="imageUrl2" type="url" placeholder="https://www.adastrauc3m.es/logo.png" />
-            </label>
-            <label className={fieldClass}>
-              Texto alternativo de la segunda imagen
-              <input className={inputClass} name="imageAlt2" type="text" maxLength={200} />
-            </label>
-            <div className="sm:col-span-2">
-              <button type="submit" className={primaryButtonClass}>Crear actividad</button>
+          </fieldset>
+
+          <details className="border-t border-brand-line pt-3">
+            <summary className="flex min-h-11 w-fit cursor-pointer items-center font-bold text-brand-primary">Imágenes (opcional)</summary>
+            <div className="grid min-w-0 gap-4 pt-3 sm:grid-cols-2">
+              <label className={fieldClass}>
+                Portada (URL HTTPS)
+                <input className={inputClass} name="imageUrl1" type="url" placeholder="https://www.adastrauc3m.es/og-image.png" />
+              </label>
+              <label className={fieldClass}>
+                Texto alternativo de la portada
+                <input className={inputClass} name="imageAlt1" type="text" maxLength={200} />
+                <span className={helpClass}>Obligatorio si indicas imagen.</span>
+              </label>
+              <label className={fieldClass}>
+                Segunda imagen (URL HTTPS)
+                <input className={inputClass} name="imageUrl2" type="url" placeholder="https://www.adastrauc3m.es/logo.png" />
+              </label>
+              <label className={fieldClass}>
+                Texto alternativo de la segunda imagen
+                <input className={inputClass} name="imageAlt2" type="text" maxLength={200} />
+              </label>
             </div>
-          </form>
-        </section>
+          </details>
 
-        <section className="grid min-w-0 gap-4" aria-label="Listado administrativo de actividades">
-          <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-xl">
-            {`Actividades existentes (${activities.length})`}
-          </TextSpanWrapper2>
-          {activities.map((activity) => (
-            <article className={portalPanelClassName} key={activity.id}>
-              <header className="grid min-w-0 gap-2 border-b border-brand-line pb-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={
-                      "inline-block rounded-sm border px-2.5 py-0.5 text-sm font-bold " +
-                      (activity.status === "published"
-                        ? "border-brand-line bg-brand-soft/45 text-brand-ink"
-                        : activity.status === "draft"
-                          ? "border-[#b79b30] bg-brand-accent text-brand-ink"
-                          : "border-brand-line bg-brand-panel text-brand-ink")
-                    }
-                  >
-                    {statusLabels[activity.status]}
-                  </span>
-                  <span className="text-sm font-bold text-brand-primary">{activity.location}</span>
-                </div>
-                <h3 className="text-xl text-brand-ink">{activity.title}</h3>
-                <p>{activity.description}</p>
-              </header>
+          <div>
+            <button type="submit" className={primaryButtonClass}>Crear actividad</button>
+          </div>
+        </form>
+      </details>
 
-              <div className="flex flex-wrap items-center gap-3">
-                {activity.status !== "published" && (
-                  <form action={setActivityStatusAction}>
-                    <input type="hidden" name="activityId" value={activity.id} />
-                    <input type="hidden" name="status" value="published" />
-                    <button type="submit" className={secondaryButtonClass}>Publicar</button>
-                  </form>
-                )}
-                {activity.status !== "draft" && (
-                  <form action={setActivityStatusAction}>
-                    <input type="hidden" name="activityId" value={activity.id} />
-                    <input type="hidden" name="status" value="draft" />
-                    <button type="submit" className={secondaryButtonClass}>Pasar a borrador</button>
-                  </form>
-                )}
-                {activity.status !== "archived" && (
-                  <form action={setActivityStatusAction}>
-                    <input type="hidden" name="activityId" value={activity.id} />
-                    <input type="hidden" name="status" value="archived" />
-                    <button type="submit" className={secondaryButtonClass}>Archivar</button>
-                  </form>
-                )}
-              </div>
-
-              <div className="grid min-w-0 gap-3 rounded-md border border-brand-line bg-brand-panel p-4">
-                <h4 className="text-base text-brand-ink">Turnos ({activity.shifts.length})</h4>
-                {activity.shifts.length > 0 ? (
-                  <ul className="m-0 grid list-none gap-3 p-0">
-                    {activity.shifts.map((shift) => (
-                      <li className="grid gap-3 rounded-md border border-brand-line bg-brand-surface p-3.5" key={shift.id}>
-                        <div className="grid gap-0.5">
-                          <p>
-                            <strong>{shift.name}</strong> · {dateTimeFormat.format(new Date(shift.startsAt))} –{" "}
-                            {dateTimeFormat.format(new Date(shift.endsAt))}
-                          </p>
-                          <p className="text-sm">
-                            {shift.capacity === null
-                              ? `${shift.reservedCount} plazas ocupadas (aforo ilimitado)`
-                              : `${shift.reservedCount}/${shift.capacity} plazas ocupadas`}{" "}
-                            · {shift.attendedCount} asistencias
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap items-end gap-3">
-                          <form action={updateShiftCapacityAction} className="flex flex-wrap items-end gap-3">
-                            <input type="hidden" name="shiftId" value={shift.id} />
-                            <label className={fieldClass}>
-                              <span className="text-sm">Nuevo aforo ({shift.name})</span>
-                              <input
-                                className={inputClass + " max-w-36"}
-                                name="capacity"
-                                type="number"
-                                min={1}
-                                max={1000}
-                                defaultValue={shift.capacity ?? ""}
-                                placeholder="Ilimitado"
-                              />
-                            </label>
-                            <button type="submit" className={secondaryButtonClass}>Actualizar aforo</button>
-                          </form>
-                          <form action={deleteShiftAction}>
-                            <input type="hidden" name="shiftId" value={shift.id} />
-                            <button type="submit" className={secondaryButtonClass}>Eliminar turno</button>
-                          </form>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>Sin turnos configurados.</p>
-                )}
-
-                <details className="grid min-w-0 gap-3 border-t border-brand-line pt-2">
-                  <summary className="w-fit cursor-pointer py-2 font-bold text-brand-primary hover:text-brand-ink">
-                    Añadir turno o imagen a «{activity.title}»
-                  </summary>
-                  <div className="grid min-w-0 gap-5 pt-2">
-                    <form action={addActivityShiftAction} className="grid min-w-0 gap-3 rounded-md border border-brand-line bg-brand-surface p-4 sm:grid-cols-2">
-                      <input type="hidden" name="activityId" value={activity.id} />
-                      <label className={fieldClass}>
-                        Nombre del nuevo turno
-                        <input className={inputClass} name="name" type="text" required maxLength={80} placeholder="Turno adicional" />
-                      </label>
-                      <label className={fieldClass}>
-                        Aforo
-                        <input className={inputClass} name="capacity" type="number" min={1} max={1000} required defaultValue={10} />
-                      </label>
-                      <label className={fieldClass}>
-                        Inicio
-                        <input className={inputClass} name="startsAt" type="datetime-local" required defaultValue={defaultStart} />
-                      </label>
-                      <label className={fieldClass}>
-                        Fin
-                        <input className={inputClass} name="endsAt" type="datetime-local" required defaultValue={defaultEnd} />
-                      </label>
-                      <div className="sm:col-span-2">
-                        <button type="submit" className={secondaryButtonClass}>Añadir turno</button>
-                      </div>
-                    </form>
-
-                    <form action={addActivityImageAction} className="grid min-w-0 gap-3 rounded-md border border-brand-line bg-brand-surface p-4 sm:grid-cols-2">
-                      <input type="hidden" name="activityId" value={activity.id} />
-                      <label className={fieldClass + " sm:col-span-2"}>
-                        URL HTTPS de la imagen
-                        <input className={inputClass} name="imageUrl" type="url" required placeholder="https://www.adastrauc3m.es/og-image.png" />
-                      </label>
-                      <label className={fieldClass}>
-                        Texto alternativo
-                        <input className={inputClass} name="imageAlt" type="text" required maxLength={200} />
-                      </label>
-                      <label className={fieldClass}>
-                        Posición (1 = portada)
-                        <input
-                          className={inputClass}
-                          name="position"
-                          type="number"
-                          min={1}
-                          required
-                          defaultValue={activity.images.length + 1}
-                        />
-                      </label>
-                      <div className="sm:col-span-2">
-                        <button type="submit" className={secondaryButtonClass}>Añadir imagen</button>
-                      </div>
-                    </form>
-                  </div>
-                </details>
-              </div>
-
-              {activity.images.length > 0 && (
-                <p className="text-sm">
-                  <strong>Imágenes ({activity.images.length}):</strong>{" "}
-                  {activity.images.map((img) => `#${img.position} ${img.imageAlt}`).join(" · ")}
-                </p>
-              )}
-            </article>
-          ))}
-        </section>
-      </div>
+      <section className="grid min-w-0 gap-3" aria-label="Listado administrativo de actividades">
+        <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-xl">
+          {`Actividades (${activities.length})`}
+        </TextSpanWrapper2>
+        <p className="text-sm">Ordenadas por fecha del primer turno. Abre una actividad para cambiar su estado, aforos, turnos e imágenes.</p>
+        {sortedActivities.map((activity) => (
+          <ActivityRow activity={activity} defaultStart={defaultStart} defaultEnd={defaultEnd} key={activity.id} />
+        ))}
+      </section>
     </main>
   );
 }

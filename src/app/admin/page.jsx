@@ -81,6 +81,15 @@ const capabilityLabels = {
   talent_consultation: "Consulta de talento",
 };
 
+const shiftDateFormat = new Intl.DateTimeFormat("es-ES", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Madrid",
+});
+
 const activityStatusLabels = {
   draft: "Borrador",
   published: "Publicada",
@@ -97,6 +106,12 @@ const activityStatusLabels = {
 export default async function AdminPage() {
   const { capabilities, metrics, shifts } = await loadAdminDashboard();
   const visibleModules = moduleCards.filter((card) => capabilities.includes(card.capability));
+  // Acceso rápido: solo los próximos turnos (o en curso); el listado completo está en /admin/attendance.
+  const now = Date.now();
+  const upcomingShifts = shifts
+    .filter((shift) => new Date(shift.endsAt).getTime() >= now)
+    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+    .slice(0, 6);
 
   return (
     <main className={pageClassName}>
@@ -106,41 +121,6 @@ export default async function AdminPage() {
         description={`Accede únicamente a los módulos autorizados para tus capacidades activas: ${capabilities.map((cap) => capabilityLabels[cap] ?? cap).join(", ")}.`}
         actions={<OrbitalMotif className="hidden h-12 w-24 text-brand-primary/60 sm:block" />}
       />
-
-      {capabilities.includes("attendance_validation") && (
-        <section className={portalMutedPanelClassName} aria-label="Acceso rápido a turnos de asistencia">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-line pb-2.5">
-            <h2 className="flex items-center gap-2.5">
-              <PortalIcon icon={Calendar03Icon} size={21} className="text-brand-primary" />
-              <TextSpanWrapper2 as="span" className="min-w-0">
-                Control de asistencia
-              </TextSpanWrapper2>
-            </h2>
-            <Link href="/admin/attendance" className={secondaryButtonClass}>Ver todos los turnos</Link>
-          </div>
-          <p>Elige el turno en el que vas a recibir a los participantes.</p>
-          {shifts.length > 0 ? (
-            <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
-              {shifts.map((shift) => (
-                <li
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-brand-line bg-brand-surface p-4"
-                  key={shift.id}
-                >
-                  <div className="grid gap-0.5">
-                    <strong className="text-lg text-brand-ink">{shift.activityTitle}</strong>
-                    <p className="text-[0.95rem]">Turno {shift.name}</p>
-                  </div>
-                  <Link className={primaryButtonClass} href={`/admin/attendance/${shift.id}`}>
-                    Validar {shift.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>Aún no hay turnos disponibles.</p>
-          )}
-        </section>
-      )}
 
       <section className="grid min-w-0 gap-4" aria-label="Módulos administrativos disponibles">
         <h2 className="flex items-center gap-2.5 border-b border-brand-line pb-2.5">
@@ -158,7 +138,7 @@ export default async function AdminPage() {
             >
               <div className="grid gap-2.5">
                 <h3 className="flex items-center gap-3 font-serif text-xl font-bold text-brand-ink">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-soft/40 text-brand-primary transition-colors duration-300 group-hover/module:bg-brand-accent group-hover/module:text-brand-ink">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-soft/40 text-brand-primary transition-colors duration-300 group-hover/module:bg-brand-primary group-hover/module:text-brand-surface">
                     <PortalIcon icon={mod.icon} size={20} />
                   </span>
                   <span>{mod.title}</span>
@@ -172,6 +152,43 @@ export default async function AdminPage() {
           ))}
         </ul>
       </section>
+
+      {capabilities.includes("attendance_validation") && (
+        <section className={portalMutedPanelClassName} aria-label="Acceso rápido a turnos de asistencia">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-line pb-2.5">
+            <h2 className="flex items-center gap-2.5">
+              <PortalIcon icon={Calendar03Icon} size={21} className="text-brand-primary" />
+              <TextSpanWrapper2 as="span" className="min-w-0">
+                Control de asistencia
+              </TextSpanWrapper2>
+            </h2>
+            <Link href="/admin/attendance" className={secondaryButtonClass}>Ver todos los turnos</Link>
+          </div>
+          <p>Próximos turnos. Elige en cuál vas a recibir a los participantes.</p>
+          {upcomingShifts.length > 0 ? (
+            <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
+              {upcomingShifts.map((shift) => (
+                <li
+                  className="grid items-center gap-3 rounded-lg border border-brand-line bg-brand-surface p-4 sm:grid-cols-[minmax(0,1fr)_auto]"
+                  key={shift.id}
+                >
+                  <div className="grid min-w-0 gap-0.5">
+                    <strong className="text-lg text-brand-ink">{shift.activityTitle}</strong>
+                    <p className="text-[0.95rem]">
+                      {shift.name} · {shiftDateFormat.format(new Date(shift.startsAt))}
+                    </p>
+                  </div>
+                  <Link className={primaryButtonClass} href={`/admin/attendance/${shift.id}`} aria-label={`Validar ${shift.name} · ${shift.activityTitle}`}>
+                    Validar
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No hay turnos próximos. Consulta el listado completo para turnos pasados.</p>
+          )}
+        </section>
+      )}
 
       {metrics && (
         <section className={portalPanelClassName} aria-label="Resumen de métricas">
@@ -200,6 +217,10 @@ export default async function AdminPage() {
             </div>
           </div>
           {metrics.shifts.length > 0 ? (
+            <details className="group grid gap-3">
+              <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-bold text-brand-primary">
+                Ocupación por turno ({metrics.shifts.length})
+              </summary>
             <AdminTable
               label="Resumen de ocupación por turno"
               headers={["Actividad", "Turno", "Estado", "Ocupación", "Asistencias"]}
@@ -218,6 +239,7 @@ export default async function AdminPage() {
                 </tr>
               ))}
             </AdminTable>
+            </details>
           ) : (
             <p>Aún no hay turnos registrados.</p>
           )}

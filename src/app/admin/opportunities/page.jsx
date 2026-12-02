@@ -4,7 +4,14 @@
  */
 
 import { BackLink } from "../../../components/back-link";
-import { inputClass, primaryButtonClass, secondaryButtonClass } from "../../../components/form-styles";
+import { ConfirmSubmitButton } from "../../../components/confirm-submit-button";
+import {
+  compactButtonClass,
+  dangerButtonClass,
+  inputClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+} from "../../../components/form-styles";
 import { PageHeading, pageClassName } from "../../../components/page-layout";
 import { portalAlertClassName, portalFeedbackClassName, portalPanelClassName } from "../../../components/portal-ui";
 import TextSpanWrapper2 from "../../../institutional/components/ui/TextSpanWrapper2";
@@ -100,12 +107,17 @@ export default async function AdminOpportunitiesPage({ searchParams }) {
         </p>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.25fr)]">
-        <section className={portalPanelClassName} aria-label="Nueva oportunidad">
-          <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-xl">
-            Nueva oportunidad
-          </TextSpanWrapper2>
-          <form action={createAdminOpportunityAction} className="grid min-w-0 gap-4 sm:grid-cols-2">
+      <details className={portalPanelClassName + " group/new"} open={opportunities.length === 0 || Boolean(errorMessage)}>
+        <summary className="flex min-h-12 w-fit cursor-pointer list-none items-center gap-3 font-display text-[0.85rem] text-brand-primary uppercase [&::-webkit-details-marker]:hidden">
+          <span
+            aria-hidden="true"
+            className="grid size-7 place-items-center rounded-sm bg-brand-primary font-sans text-lg leading-none text-brand-surface group-open/new:rotate-45 motion-safe:transition-transform"
+          >
+            +
+          </span>
+          Nueva oportunidad
+        </summary>
+          <form action={createAdminOpportunityAction} className="grid min-w-0 gap-4 border-t border-brand-line pt-5 sm:grid-cols-2 lg:grid-cols-3">
             <label className={fieldClass}>
               Tipo
               <select className={inputClass} name="type" defaultValue="internship">
@@ -120,7 +132,7 @@ export default async function AdminOpportunitiesPage({ searchParams }) {
                 <option value="published">Publicada</option>
               </select>
             </label>
-            <label className={fieldClass}>
+            <label className={fieldClass + " sm:col-span-2 lg:col-span-1"}>
               Título
               <input className={inputClass} name="title" type="text" required maxLength={160} />
             </label>
@@ -128,11 +140,11 @@ export default async function AdminOpportunitiesPage({ searchParams }) {
               Organización o grupo
               <input className={inputClass} name="organization" type="text" required maxLength={160} />
             </label>
-            <label className={fieldClass + " sm:col-span-2"}>
+            <label className={fieldClass + " sm:col-span-2 lg:col-span-3"}>
               Descripción
               <textarea className={textareaClass} name="description" required rows={3} maxLength={2000} />
             </label>
-            <label className={fieldClass + " sm:col-span-2"}>
+            <label className={fieldClass + " sm:col-span-2 lg:col-span-3"}>
               Requisitos
               <textarea className={textareaClass} name="requirements" rows={2} maxLength={1500} />
             </label>
@@ -172,11 +184,11 @@ export default async function AdminOpportunitiesPage({ searchParams }) {
               Texto alternativo de la portada
               <input className={inputClass} name="imageAlt" type="text" maxLength={200} />
             </label>
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-2 lg:col-span-3">
               <button type="submit" className={primaryButtonClass}>Guardar oportunidad</button>
             </div>
           </form>
-        </section>
+      </details>
 
         <section className="grid min-w-0 gap-4" aria-label="Listado completo de oportunidades">
           <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-xl">
@@ -186,51 +198,63 @@ export default async function AdminOpportunitiesPage({ searchParams }) {
             {opportunities.map((opportunity) => (
               <tr key={opportunity.id}>
                 <td>
-                  <strong>{opportunity.title}</strong>
-                  <br />
-                  {[opportunity.organization, opportunity.location, opportunity.workModality].filter(Boolean).join(" · ")}
-                  <p className="mt-1 text-sm">{opportunity.description}</p>
+                  <strong className="block font-serif text-lg leading-snug text-brand-ink">{opportunity.title}</strong>
+                  <span className="block text-sm font-bold text-brand-primary">
+                    {[opportunity.organization, opportunity.location, opportunity.workModality].filter(Boolean).join(" · ")}
+                  </span>
+                  <p className="mt-1.5 line-clamp-2 max-w-[60ch] text-sm">{opportunity.description}</p>
                   <p className="mt-1 text-sm">
-                    Solicitud: {[opportunity.applicationUrl, opportunity.contactEmail].filter(Boolean).join(" · ") || "Sin medio de solicitud"}
+                    {opportunity.applicationUrl ? (
+                      <a href={opportunity.applicationUrl} target="_blank" rel="noreferrer">Abrir solicitud ↗</a>
+                    ) : opportunity.contactEmail ? (
+                      <span className="[overflow-wrap:anywhere]">Solicitud por correo: {opportunity.contactEmail}</span>
+                    ) : (
+                      "Sin medio de solicitud"
+                    )}
                   </p>
                 </td>
-                <td>{typeLabels[opportunity.type]}</td>
+                <td className="whitespace-nowrap">{typeLabels[opportunity.type]}</td>
                 <td>
                   <span
                     className={
-                      "inline-block rounded-sm border px-2.5 py-0.5 text-sm font-bold " +
+                      "inline-block rounded-sm border px-2.5 py-0.5 text-sm font-bold whitespace-nowrap " +
                       (opportunity.status === "published"
-                        ? "border-brand-line bg-brand-soft/45 text-brand-ink"
+                        ? "border-brand-line bg-brand-panel text-brand-ink"
                         : opportunity.status === "draft"
-                          ? "border-[#b79b30] bg-brand-accent text-brand-ink"
-                          : "border-brand-line bg-brand-panel text-brand-ink")
+                          ? "border-brand-primary bg-brand-surface text-brand-primary"
+                          : "border-brand-ink bg-brand-ink text-brand-surface")
                     }
                   >
                     {statusLabels[opportunity.status]}
                   </span>
                 </td>
-                <td>{opportunity.deadlineAt ? dateFormat.format(new Date(opportunity.deadlineAt)) : "—"}</td>
+                <td className="whitespace-nowrap">{opportunity.deadlineAt ? dateFormat.format(new Date(opportunity.deadlineAt)) : "—"}</td>
                 <td>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 md:grid md:justify-items-start">
                     {opportunity.status !== "published" && (
                       <form action={setAdminOpportunityStatusAction}>
                         <input type="hidden" name="opportunityId" value={opportunity.id} />
                         <input type="hidden" name="status" value="published" />
-                        <button type="submit" className={secondaryButtonClass}>Publicar</button>
+                        <button type="submit" className={secondaryButtonClass + compactButtonClass}>Publicar</button>
                       </form>
                     )}
                     {opportunity.status !== "draft" && (
                       <form action={setAdminOpportunityStatusAction}>
                         <input type="hidden" name="opportunityId" value={opportunity.id} />
                         <input type="hidden" name="status" value="draft" />
-                        <button type="submit" className={secondaryButtonClass}>Pasar a borrador</button>
+                        <button type="submit" className={secondaryButtonClass + compactButtonClass}>Pasar a borrador</button>
                       </form>
                     )}
                     {opportunity.status !== "archived" && (
                       <form action={setAdminOpportunityStatusAction}>
                         <input type="hidden" name="opportunityId" value={opportunity.id} />
                         <input type="hidden" name="status" value="archived" />
-                        <button type="submit" className={secondaryButtonClass}>Archivar</button>
+                        <ConfirmSubmitButton
+                          className={dangerButtonClass + compactButtonClass}
+                          message={`¿Archivar «${opportunity.title}»? Dejará de verse en el catálogo.`}
+                        >
+                          Archivar
+                        </ConfirmSubmitButton>
                       </form>
                     )}
                   </div>
@@ -239,7 +263,6 @@ export default async function AdminOpportunitiesPage({ searchParams }) {
             ))}
           </AdminTable>
         </section>
-      </div>
     </main>
   );
 }

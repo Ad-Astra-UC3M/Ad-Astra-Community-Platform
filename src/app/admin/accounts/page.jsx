@@ -118,15 +118,13 @@ export default async function AdminAccountsPage({ searchParams }) {
             {accounts.map((account) => (
               <tr key={account.id}>
                 <td>
-                  <strong>{account.name}</strong>
-                  <br />
-                  {account.email}
+                  <strong className="block text-lg">{account.name}</strong>
+                  <span className="block text-sm [overflow-wrap:anywhere]">{account.email}</span>
                   {(account.degree || account.course) && (
-                    <>
-                      <br />
+                    <span className="block text-sm text-brand-ink/80">
                       {account.degree}
                       {account.course ? ` (${account.course})` : ""}
-                    </>
+                    </span>
                   )}
                 </td>
                 <td>
@@ -134,8 +132,8 @@ export default async function AdminAccountsPage({ searchParams }) {
                     className={
                       "inline-block rounded-sm border px-2.5 py-0.5 text-sm font-bold " +
                       (account.status === "active"
-                        ? "border-[#b79b30] bg-brand-accent text-brand-ink"
-                        : "border-brand-line bg-brand-soft/45 text-brand-ink")
+                        ? "border-brand-line bg-brand-panel text-brand-ink"
+                        : "border-brand-ink bg-brand-ink text-brand-surface")
                     }
                   >
                     {statusLabels[account.status]}
@@ -150,8 +148,8 @@ export default async function AdminAccountsPage({ searchParams }) {
                     : "Sin capacidades administrativas"}
                 </td>
                 <td>
-                  <Link className={secondaryButtonClass} href={`/admin/accounts/${account.id}`}>
-                    Ver ficha y permisos
+                  <Link className={secondaryButtonClass} href={`/admin/accounts/${account.id}`} aria-label={`Ver ficha y permisos de ${account.name}`}>
+                    Ver ficha
                   </Link>
                 </td>
               </tr>

@@ -148,6 +148,8 @@ test("CA-06, CA-10 y CA-11: alta en puerta, confirmación manual, actividad con 
   // CA-06: crear actividad dejando vacío el nombre de turno -> crea turno «normal»
   const activityTitle = `Seminario de guiado orbital (${info.project.name})`;
   await page.goto("/admin/activities");
+  // El alta va plegada en un <details> sobre el listado.
+  await page.locator("summary", { hasText: "Nueva actividad" }).click();
   await page.getByLabel("Título", { exact: true }).fill(activityTitle);
   await page.getByLabel("Descripción", { exact: true }).fill("Introducción práctica a trayectorias y guiado.");
   await page.getByLabel("Ubicación", { exact: true }).fill("Aula 1.2 · Leganés");
