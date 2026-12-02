@@ -26,6 +26,13 @@ export const accentRibbonBaseClassName =
 
 export const accentRibbonClassName = accentRibbonBaseClassName + " px-4 py-1.5 text-sm";
 
+// Etiqueta de sección (antetítulo). Es la misma voz que el antetítulo de `PageHeading`: Bodoni en versalitas y azul
+// oficial. La cinta amarilla queda reservada al hero y al cierre de la portada, para que el amarillo siga siendo escaso.
+export const sectionEyebrowClassName = "w-fit font-serif text-sm font-bold text-brand-primary uppercase";
+
+// Etiqueta pequeña dentro de una tarjeta (categoría, estado neutro). Sin amarillo.
+export const quietTagClassName = "inline-flex w-fit items-center gap-1.5 rounded-sm bg-brand-soft/45 px-2 py-0.5 text-sm font-bold text-brand-ink";
+
 export const portalDateFormat = new Intl.DateTimeFormat("es-ES", {
   day: "numeric",
   month: "long",

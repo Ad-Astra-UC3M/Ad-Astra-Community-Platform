@@ -134,7 +134,7 @@ export default async function AdminAccountDetailPage({ params, searchParams }) {
                           className={
                             "ms-1 inline-block rounded-sm border px-2 py-0.5 text-xs font-bold " +
                             (enabled
-                              ? "border-[#b79b30] bg-brand-accent text-brand-ink"
+                              ? "border-brand-primary bg-brand-soft/45 text-brand-ink"
                               : "border-brand-line bg-brand-surface text-brand-ink")
                           }
                         >

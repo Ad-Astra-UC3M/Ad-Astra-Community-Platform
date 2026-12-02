@@ -8,7 +8,6 @@ import { primaryButtonClass, secondaryButtonClass } from "../../components/form-
 import { PageHeading, pageClassName } from "../../components/page-layout";
 import {
   ActivityDates,
-  accentRibbonBaseClassName,
   PortalFigure,
   PortalIcon,
   PortalMeta,
@@ -70,7 +69,7 @@ function ActivityListCard({ activity, featured = false, visualIndex = 0 }) {
         {featured ? (
           <TextSpanWrapper2
             as="h2"
-            className={accentRibbonBaseClassName + " px-4 py-2 text-[clamp(1.1rem,2vw,1.5rem)]"}
+            className="font-serif text-[clamp(1.4rem,2.4vw,1.9rem)] leading-tight font-bold normal-case text-brand-ink"
           >
             {activity.title}
           </TextSpanWrapper2>

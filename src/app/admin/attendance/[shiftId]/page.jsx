@@ -262,8 +262,8 @@ export default async function AttendancePage({ params, searchParams }) {
                       className={
                         "inline-block rounded-sm border px-2.5 py-0.5 text-sm font-bold " +
                         (person.status === "attended"
-                          ? "border-brand-line bg-brand-soft/45 text-brand-ink"
-                          : "border-[#b79b30] bg-brand-accent text-brand-ink")
+                          ? "border-brand-primary bg-brand-primary text-brand-surface"
+                          : "border-brand-line bg-brand-panel text-brand-ink")
                       }
                     >
                       {person.status === "attended" ? "Asistido" : "Apuntado"}

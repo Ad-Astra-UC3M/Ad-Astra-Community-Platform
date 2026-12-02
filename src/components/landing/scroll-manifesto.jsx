@@ -5,7 +5,7 @@
  * marca, subraya solo las dos ideas que diferencian Comunidad.
  */
 
-import { accentRibbonBaseClassName } from "../portal-ui";
+import { sectionEyebrowClassName } from "../portal-ui";
 
 /**
  * Palabra subrayada con el amarillo de la marca.
@@ -25,7 +25,7 @@ function Mark({ children }) {
 export function ScrollManifesto() {
   return (
     <section aria-labelledby="manifesto-heading" className="grid min-w-0 gap-5 py-4 lg:py-10">
-      <h2 id="manifesto-heading" className={accentRibbonBaseClassName + " px-3.5 py-1 text-[0.72rem]"}>
+      <h2 id="manifesto-heading" className={sectionEyebrowClassName}>
         Qué es Comunidad
       </h2>
       <p className="max-w-[30ch] font-serif text-[1.65rem] leading-[1.28] font-bold text-brand-ink sm:text-[2.2rem] lg:max-w-[34ch] lg:text-[2.85rem]">

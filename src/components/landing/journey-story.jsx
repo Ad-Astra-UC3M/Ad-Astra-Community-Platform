@@ -13,7 +13,7 @@ import { Calendar03Icon, Mail01Icon, QrCode01Icon } from "@hugeicons/core-free-i
 import { AnimatePresence, MotionConfig, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
-import { accentRibbonBaseClassName, PortalIcon } from "../portal-ui";
+import { PortalIcon, sectionEyebrowClassName } from "../portal-ui";
 import { screens, screenTitles } from "./journey-screens";
 
 
@@ -153,7 +153,7 @@ export function JourneyStory() {
       <section aria-labelledby="steps-heading" className="grid min-w-0 gap-8">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-line pb-4">
           <div className="grid gap-2">
-            <span className={accentRibbonBaseClassName + " px-3.5 py-1 text-[0.72rem]"}>En tres pasos</span>
+            <span className={sectionEyebrowClassName}>En tres pasos</span>
             <TextSpanWrapper2 id="steps-heading" as="h2" animateOnViewport className="text-xl text-brand-ink sm:text-[1.65rem]">
               Tres pasos para despegar en Comunidad
             </TextSpanWrapper2>

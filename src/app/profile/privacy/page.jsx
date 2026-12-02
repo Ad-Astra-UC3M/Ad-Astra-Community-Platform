@@ -119,7 +119,7 @@ export default async function ProfilePrivacyPage({ searchParams }) {
               "inline-block w-fit rounded-sm border px-3 py-1 text-sm font-bold " +
               (dissemination.granted
                 ? "border-brand-primary/30 bg-brand-soft/40 text-brand-ink"
-                : "border-[#b79b30] bg-brand-accent text-brand-ink")
+                : "border-brand-line bg-brand-panel text-brand-ink")
             }
           >
             <span className="sr-only">Estado actual: </span>

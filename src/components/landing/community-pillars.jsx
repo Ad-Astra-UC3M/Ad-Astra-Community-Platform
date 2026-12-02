@@ -9,7 +9,7 @@
 import { MotionConfig, motion } from "motion/react";
 import AnimatedWordmark from "../../institutional/components/brand/AnimatedWordmark";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
-import { accentRibbonBaseClassName } from "../portal-ui";
+import { quietTagClassName, sectionEyebrowClassName } from "../portal-ui";
 
 const easeAstra = [0.19, 1, 0.22, 1];
 
@@ -39,7 +39,7 @@ export function CommunityPillars() {
       <section aria-labelledby="pillars-heading" className="grid min-w-0 gap-5">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-line pb-4">
           <div className="grid gap-2">
-            <span className={accentRibbonBaseClassName + " px-3.5 py-1 text-[0.72rem]"}>
+            <span className={sectionEyebrowClassName}>
               Modelo gestionado
             </span>
             <TextSpanWrapper2
@@ -113,7 +113,7 @@ export function CommunityPillars() {
             className="grid content-between gap-4 rounded-lg border border-brand-line bg-brand-surface p-5 transition-all duration-200 hover:border-brand-primary hover:shadow-sm sm:p-6 lg:col-span-5"
           >
             <div className="grid gap-2.5">
-              <span className={accentRibbonBaseClassName + " px-3 py-0.5 text-[0.68rem]"}>
+              <span className={quietTagClassName}>
                 Oportunidades curadas
               </span>
               <h3 className="text-xl text-brand-ink">Prácticas, becas y líneas de I+D en un catálogo limpio</h3>
@@ -136,7 +136,7 @@ export function CommunityPillars() {
             className="group grid overflow-hidden rounded-lg border border-brand-line bg-brand-soft/30 transition-all duration-200 hover:border-brand-primary hover:shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:col-span-7"
           >
             <div className="grid content-center gap-2.5 p-5 sm:p-6">
-              <span className="font-sans text-xs font-bold text-brand-primary uppercase">
+              <span className={sectionEyebrowClassName}>
                 Identidad y privacidad UC3M
               </span>
               <h3 className="text-xl text-brand-ink">Acceso universitario y cesión voluntaria de perfil</h3>

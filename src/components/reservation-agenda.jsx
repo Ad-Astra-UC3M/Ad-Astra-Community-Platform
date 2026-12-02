@@ -32,7 +32,6 @@ function ReservationDate({ date, upcoming }) {
 
 function ReservationStatus({ status, agendaSection }) {
   const attended = status === "attended";
-  const active = agendaSection !== "history";
   const label = attended
     ? "Asistencia registrada"
     : {
@@ -42,7 +41,7 @@ function ReservationStatus({ status, agendaSection }) {
       }[agendaSection];
 
   return (
-    <span className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-sm px-2.5 py-1 text-sm font-bold ${attended || active ? "bg-brand-accent" : "bg-brand-panel"}`}>
+    <span className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-sm px-2.5 py-1 text-sm font-bold ${agendaSection === "ongoing" ? "bg-brand-accent" : attended ? "bg-brand-soft/45" : "bg-brand-panel"}`}>
       <PortalIcon icon={attended ? Tick01Icon : Ticket01Icon} size={16} />
       {label}
     </span>

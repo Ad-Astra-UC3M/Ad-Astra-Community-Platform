@@ -66,12 +66,6 @@ export function OpportunityListing({ opportunity, saved, returnTo }) {
 
   return (
     <article className="relative grid min-w-0 gap-4 border-b border-brand-line py-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-5">
-      {saved && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 start-0 size-4 bg-brand-accent [clip-path:polygon(0_0,100%_0,0_100%)]"
-        />
-      )}
       <div
         aria-hidden="true"
         className="hidden size-12 shrink-0 place-items-center rounded-md border border-brand-line bg-brand-panel text-brand-primary sm:grid"

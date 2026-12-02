@@ -7,7 +7,6 @@
 
 import AnimatedWordmark from "../../institutional/components/brand/AnimatedWordmark";
 import TextSpanWrapper2 from "../../institutional/components/ui/TextSpanWrapper2";
-import { accentRibbonBaseClassName } from "../portal-ui";
 
 const projects = [
   {
@@ -51,7 +50,7 @@ export function MissionProjects() {
     >
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-soft/25 pb-5">
         <div className="grid gap-2">
-          <span className={accentRibbonBaseClassName + " px-3.5 py-1 text-[0.72rem]"}>Proyectos de la asociación</span>
+          <span className="w-fit font-serif text-sm font-bold text-brand-soft uppercase">Proyectos de la asociación</span>
           <TextSpanWrapper2 id="projects-heading" as="h2" animateOnViewport className="text-xl text-brand-surface sm:text-[1.65rem]">
             Las misiones que nos mueven
           </TextSpanWrapper2>
@@ -82,7 +81,7 @@ export function MissionProjects() {
                 </span>
               </div>
               <div className="grid content-start gap-2 p-5">
-                <p className="font-sans text-xs font-bold text-brand-soft uppercase">{project.topHeading}</p>
+                <p className="font-serif text-sm font-bold text-brand-soft uppercase">{project.topHeading}</p>
                 <h3 className="font-display text-xl font-normal text-brand-surface uppercase">{project.name}</h3>
                 <p className="text-[0.98rem] text-brand-soft">{project.longName}</p>
                 <ul aria-label={`Áreas de ${project.name}`} className="flex flex-wrap gap-1.5 pt-1">

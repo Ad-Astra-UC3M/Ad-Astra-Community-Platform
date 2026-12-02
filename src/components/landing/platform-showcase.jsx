@@ -16,7 +16,7 @@ import { Calendar } from "../animate-ui/icons/hugeicons/calendar";
 import { QrCode } from "../animate-ui/icons/hugeicons/qr-code";
 import { Rocket01 } from "../animate-ui/icons/hugeicons/rocket-01";
 import { User } from "../animate-ui/icons/hugeicons/user";
-import { accentRibbonBaseClassName, PortalIcon } from "../portal-ui";
+import { PortalIcon, quietTagClassName, sectionEyebrowClassName } from "../portal-ui";
 
 const showcaseTabs = [
   {
@@ -150,7 +150,7 @@ function WorkshopsPreview() {
 
       <div className="grid gap-4 rounded-lg border border-brand-line bg-brand-surface p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-line/70 pb-3">
-          <span className="inline-flex items-center gap-2 font-sans text-xs font-bold text-brand-primary uppercase">
+          <span className={"inline-flex items-center gap-2 " + sectionEyebrowClassName}>
             <PortalIcon icon={Calendar03Icon} size={15} />
             Estado ilustrativo de plaza
           </span>
@@ -319,7 +319,7 @@ function OpportunitiesPreview() {
               className="flex flex-col justify-between gap-4 rounded-lg border border-brand-line bg-brand-surface p-4 shadow-xs"
             >
               <div className="grid gap-2">
-                <span className={accentRibbonBaseClassName + " px-2.5 py-0.5 text-[0.68rem]"}>
+                <span className={quietTagClassName}>
                   {opportunity.kind}
                 </span>
                 <h4 className="text-lg text-brand-ink">{opportunity.title}</h4>
@@ -472,7 +472,7 @@ export function PlatformShowcase() {
       <section id="platform-tour" aria-labelledby="showcase-heading" className="grid min-w-0 scroll-mt-28 gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-line pb-4">
         <div className="grid gap-2">
-          <span className={accentRibbonBaseClassName + " px-3 py-1 text-[0.72rem]"}>
+          <span className={sectionEyebrowClassName}>
             Recorrido interactivo
           </span>
           <TextSpanWrapper2

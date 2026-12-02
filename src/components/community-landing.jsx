@@ -17,13 +17,6 @@ import { ScrollManifesto } from "./landing/scroll-manifesto";
 import { pageClassName } from "./page-layout";
 import { PortalIcon } from "./portal-ui";
 
-const capabilityHighlights = [
-  "Reserva de turnos",
-  "Tarjeta QR personal",
-  "Prácticas e I+D",
-  "Perfil de talento",
-];
-
 /**
  * Renderiza la portada completa de bienvenida para visitantes sin sesión activa, conectando
  * la propuesta visual del club con la mecánica real del portal universitario.
@@ -49,16 +42,6 @@ export function CommunityLanding() {
               <Link href="/privacy">aviso de privacidad</Link>
             </span>
           </div>
-          <ul className="flex flex-wrap items-center gap-2" aria-label="Capacidades principales">
-            {capabilityHighlights.map((item) => (
-              <li
-                key={item}
-                className="rounded-full border border-brand-line bg-brand-panel px-3 py-0.5 font-sans text-xs font-semibold text-brand-ink"
-              >
-                {item}
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
 

@@ -12,7 +12,6 @@ import { primaryButtonClass, secondaryButtonClass } from "../../../components/fo
 import { PageHeading, pageClassName } from "../../../components/page-layout";
 import {
   ActivityDates,
-  accentRibbonBaseClassName,
   portalBlueprintPanelClassName,
   portalFeedbackClassName,
   PortalFigure,
@@ -74,7 +73,7 @@ function ShiftCard({ shift, reserve, singleShift, now }) {
         </PortalMeta>
         {showMeter && <CapacityMeter percent={occupiedPercent} />}
         {shift.booking && (
-          <p className="flex w-fit items-center gap-2 rounded-sm bg-brand-accent px-2.5 py-1 text-sm font-bold">
+          <p className="flex w-fit items-center gap-2 rounded-sm bg-brand-soft/45 px-2.5 py-1 text-sm font-bold">
             <PortalIcon icon={Tick01Icon} size={16} />
             {attendance ? "Asistencia registrada" : "Tienes una plaza reservada"}
           </p>
@@ -169,7 +168,7 @@ export default async function ActivityPage({ params, searchParams }) {
         </div>
 
         <section className={portalBlueprintPanelClassName + " gap-4"} aria-labelledby="turnos">
-          <h2 id="turnos" className={accentRibbonBaseClassName + " w-full justify-start px-4 py-2 text-lg"}>
+          <h2 id="turnos" className="flex items-center gap-2 border-b border-brand-line pb-2.5 text-xl">
             <PortalIcon icon={Calendar03Icon} className="text-brand-ink" size={21} />
             <TextSpanWrapper2 as="span" className="min-w-0">
               {singleShift ? "Inscripción" : "Turnos disponibles"}
