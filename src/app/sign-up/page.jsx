@@ -41,7 +41,7 @@ export default async function SignUpPage({ searchParams }) {
       : null;
 
   return (
-    <AccessPage title="Crear cuenta" artwork="registration">
+    <AccessPage title="Crear cuenta" artwork="registration" steps={{ current: 1, labels: ["Datos UC3M", "Código de verificación"] }}>
       <div className="grid min-w-0 gap-4">
         <p className="rounded-[4px] bg-brand-soft/25 px-4 py-3.5 text-brand-ink">
           Regístrate con tu correo institucional UC3M (<code>@alumnos.uc3m.es</code> o{" "}

@@ -1,12 +1,13 @@
 /**
  * @file Página de App Router para `/activities/[id]`. Muestra una actividad publicada y ofrece
- * reservar sus turnos con el aforo y el estado de la sesión.
+ * reservar sus turnos con el aforo, un medidor de ocupación y el estado de la sesión.
  */
 
 import { Calendar03Icon, Location01Icon, Tick01Icon, Ticket01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink } from "../../../components/back-link";
+import { CapacityMeter } from "../../../components/capacity-meter";
 import { primaryButtonClass, secondaryButtonClass } from "../../../components/form-styles";
 import { PageHeading, pageClassName } from "../../../components/page-layout";
 import {
@@ -18,6 +19,7 @@ import {
   PortalIcon,
   PortalMeta,
 } from "../../../components/portal-ui";
+import { PendingSubmitButton } from "../../../components/pending-submit-button";
 import AnimatedWordmark from "../../../institutional/components/brand/AnimatedWordmark";
 import TextSpanWrapper2 from "../../../institutional/components/ui/TextSpanWrapper2";
 import { getMyVisibleActivity } from "../../../server/activities/portal";
@@ -46,6 +48,8 @@ function ShiftCard({ shift, reserve, singleShift, now }) {
   const hasCapacity = shift.available === null || shift.available > 0;
   const bookable = !closed && hasCapacity && !shift.booking;
   const attendance = shift.booking === "attended";
+  const showMeter = !closed && shift.capacity !== null && shift.capacity > 0 && shift.available !== null;
+  const occupiedPercent = showMeter ? Math.round(((shift.capacity - shift.available) / shift.capacity) * 100) : 0;
 
   return (
     <article className="grid min-w-0 items-center gap-3 rounded-md border border-brand-line bg-brand-surface p-4">
@@ -68,6 +72,7 @@ function ShiftCard({ shift, reserve, singleShift, now }) {
               : shift.available === 0 ? "Completo"
                 : shift.available + " de " + shift.capacity + " plazas libres"}
         </PortalMeta>
+        {showMeter && <CapacityMeter percent={occupiedPercent} />}
         {shift.booking && (
           <p className="flex w-fit items-center gap-2 rounded-sm bg-brand-accent px-2.5 py-1 text-sm font-bold">
             <PortalIcon icon={Tick01Icon} size={16} />
@@ -81,10 +86,10 @@ function ShiftCard({ shift, reserve, singleShift, now }) {
       {bookable && (
         <form action={reserve}>
           <input type="hidden" name="shiftId" value={shift.id} />
-          <button className={primaryButtonClass} type="submit" aria-label={"Reservar plaza · " + shift.name}>
+          <PendingSubmitButton className={primaryButtonClass} ariaLabel={"Reservar plaza · " + shift.name}>
             <PortalIcon icon={Ticket01Icon} size={16} />
             Reservar plaza
-          </button>
+          </PendingSubmitButton>
         </form>
       )}
     </article>

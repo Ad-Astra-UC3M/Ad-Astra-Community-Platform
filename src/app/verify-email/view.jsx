@@ -35,7 +35,7 @@ export function VerifyEmailView({ params, email }) {
     typeof error === "string" && Object.hasOwn(errors, error) ? errors[error] : null;
 
   return (
-    <AccessPage title="Verificar correo">
+    <AccessPage title="Verificar correo" steps={{ current: 2, labels: ["Datos UC3M", "Código de verificación"] }}>
       <div className="grid min-w-0 gap-4">
         {message && (
           <p className="rounded-[4px] bg-brand-accent/35 px-4 py-3.5 text-brand-ink" role="alert">

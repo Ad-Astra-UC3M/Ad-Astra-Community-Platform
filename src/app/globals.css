@@ -261,6 +261,13 @@
   }
 }
 
+/* Medidor de aforo: crece desde cero hasta el valor que fija el estilo en línea. */
+@keyframes astra-meter-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @keyframes astra-bar-in {
   from {
     transform: skewX(-24deg) scaleX(0);

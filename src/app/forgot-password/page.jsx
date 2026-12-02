@@ -22,7 +22,7 @@ export const metadata = { title: "Recuperar contraseña" };
 export default async function ForgotPasswordPage() {
   await redirectIfAuthenticated();
   return (
-    <AccessPage title="Recuperar contraseña">
+    <AccessPage title="Recuperar contraseña" steps={{ current: 1, labels: ["Solicitar código", "Nueva contraseña"] }}>
       <div className="grid min-w-0 gap-4">
         <p className="rounded-[4px] bg-brand-soft/25 px-4 py-3.5 text-brand-ink">
           Introduce tu correo institucional UC3M para solicitar un código de recuperación de un

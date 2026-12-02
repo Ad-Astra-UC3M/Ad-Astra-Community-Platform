@@ -41,7 +41,7 @@ export default async function ResetPasswordPage({ searchParams }) {
     typeof error === "string" && Object.hasOwn(errors, error) ? errors[error] : null;
 
   return (
-    <AccessPage title="Restablecer contraseña">
+    <AccessPage title="Restablecer contraseña" steps={{ current: 2, labels: ["Solicitar código", "Nueva contraseña"] }}>
       <div className="grid min-w-0 gap-4">
         {sent === "1" && (
           <p className="rounded-[4px] bg-brand-soft/25 px-4 py-3.5 text-brand-ink" role="status">
