@@ -33,12 +33,17 @@ function labelRow(row, headers) {
  */
 export function AdminTable({ label, headers, children }) {
   return (
-    <div role="region" aria-label={label} className="admin-table min-w-0 md:overflow-x-auto md:rounded-lg md:border md:border-brand-line md:bg-brand-surface">
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className="admin-table min-w-0 focus-visible:outline-2 focus-visible:outline-brand-primary md:overflow-x-auto md:rounded-lg md:border md:border-brand-line md:bg-brand-surface"
+    >
       <table role="table" aria-label={label} className="w-full border-collapse text-left text-base">
         <thead className="bg-brand-ink text-brand-surface">
           <tr role="row">
             {headers.map((header) => (
-              <th role="columnheader" scope="col" className="px-4 py-3 font-serif font-bold whitespace-nowrap" key={header}>
+              <th scope="col" role="columnheader" className="px-4 py-3 font-serif font-bold whitespace-nowrap" key={header}>
                 {header}
               </th>
             ))}
