@@ -17,7 +17,10 @@ import { useEffect, useState, useRef } from "react";
 const navLinkClassName =
 	"inline-flex items-center whitespace-nowrap px-2.5 py-2 font-normal underline-offset-6 transition duration-200 hover:text-brand-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent";
 
-const activeNavLinkClassName = "font-bold text-brand-primary underline decoration-2";
+// La sección activa se marca solo con el trazo amarillo de `DesktopNavbar`; sin subrayado de texto para no duplicarlo.
+const activeNavLinkClassName = "font-bold text-brand-primary hover:no-underline";
+// En las acciones de visitante en móvil no hay trazo amarillo: ahí el subrayado es la única marca.
+const activeVisitorLinkClassName = "font-bold text-brand-primary underline decoration-2";
 
 /**
  * Barra institucional de Comunidad. Muestra la navegación según la sesión, marca la sección actual y, con
@@ -185,7 +188,7 @@ export function DesktopNavbar({ links = navItems, activeHref = null }) {
 							{active && (
 								<motion.span
 									layoutId="desktop-nav-indicator"
-									transition={{ type: "spring", stiffness: 480, damping: 36 }}
+									transition={{ duration: 0.28, ease: [0.19, 1, 0.22, 1] }}
 									aria-hidden="true"
 									className="pointer-events-none absolute right-2.5 -bottom-1.5 left-2.5 h-[3px] -skew-x-[24deg] bg-brand-accent"
 								/>
@@ -237,7 +240,7 @@ function VisitorMobileActions({ links, cta, activeHref, ctaActive }) {
 						href={item.href}
 						active={item.href === activeHref}
 						className={`${navLinkClassName} min-h-11 px-1.5 text-sm sm:text-base`}
-						activeClassName={activeNavLinkClassName}
+						activeClassName={activeVisitorLinkClassName}
 					>
 						{item.label}
 					</NavLink>
