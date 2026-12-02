@@ -52,7 +52,7 @@ export function AccessPage({ title, children, artwork = "access", steps = null }
   return (
     <main className={pageClassName}>
       <div className="mx-auto grid w-full max-w-[68rem] items-stretch gap-7 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.88fr)] lg:gap-10">
-        <div className="grid min-w-0 content-start gap-6 rounded-lg border border-brand-line bg-brand-surface p-5 sm:p-8 motion-safe:animate-[astra-rise_0.8s_var(--ease-astra)_0.05s_both]">
+        <div className="grid min-w-0 content-start gap-6 rounded-lg border border-brand-line bg-brand-surface p-5 sm:p-8 max-sm:[&_button[type=submit]]:w-full motion-safe:animate-[astra-rise_0.8s_var(--ease-astra)_0.05s_both]">
           {steps && <AccessSteps steps={steps} />}
           <PageHeading title={title} />
           {children}
@@ -73,7 +73,7 @@ export function AccessPage({ title, children, artwork = "access", steps = null }
             </div>
             <OrbitalMotif className="hidden h-11 w-20 text-brand-primary/65 sm:block" />
           </div>
-          <div className="grid place-items-center py-2 motion-safe:animate-[astra-pop_0.9s_var(--ease-astra)_0.45s_both]">
+          <div className="grid place-items-center py-2 max-lg:hidden motion-safe:animate-[astra-pop_0.9s_var(--ease-astra)_0.45s_both]">
             <Image
               {...illustrations[artwork]}
               sizes="(min-width: 64rem) 38vw, 100vw"

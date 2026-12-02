@@ -494,7 +494,7 @@ export function PlatformShowcase() {
         <div
           role="tablist"
           aria-label="Módulos de Comunidad Ad Astra"
-          className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-2 lg:grid-cols-4"
         >
           {showcaseTabs.map(({ id, label, shortSummary, Icon }, index) => {
             const active = id === activeTabId;
@@ -538,7 +538,7 @@ export function PlatformShowcase() {
                   </span>
                   <span className="relative z-10 grid min-w-0 gap-0.5">
                     <span className="font-display text-[0.74rem] leading-tight uppercase">{label}</span>
-                    <span className={"font-sans text-xs " + (active ? "text-brand-soft" : "text-brand-ink/75")}>
+                    <span className={"text-sm max-sm:hidden " + (active ? "text-brand-soft" : "text-brand-ink/75")}>
                       {shortSummary}
                     </span>
                   </span>

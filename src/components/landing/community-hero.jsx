@@ -75,9 +75,9 @@ export function CommunityHero() {
           <AnimatedWordmark inline ariaLabel="Ad Astra" className="ms-0.5 h-[0.76em] align-[-0.05em]" />, reserva tu
           turno, descubre oportunidades y lleva tu tarjeta QR al evento.
         </p>
-        <div className={"flex flex-wrap items-center gap-3" + riseClass} style={delayed(0.28)}>
-          <Link className={accentButtonClass + ctaMotionClass} href="/sign-up">Crear cuenta</Link>
-          <Link className={secondaryButtonClass + ctaMotionClass} href="/sign-in">Acceder</Link>
+        <div className={"grid gap-3 sm:flex sm:flex-wrap sm:items-center" + riseClass} style={delayed(0.28)}>
+          <Link className={accentButtonClass + ctaMotionClass + " max-sm:w-full"} href="/sign-up">Crear cuenta</Link>
+          <Link className={secondaryButtonClass + ctaMotionClass + " max-sm:w-full"} href="/sign-in">Acceder</Link>
         </div>
       </div>
 

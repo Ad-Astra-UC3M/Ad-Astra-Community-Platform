@@ -13,7 +13,7 @@ export const accentButtonClass =
   buttonClass + " border-brand-accent bg-brand-accent text-brand-ink hover:border-brand-surface hover:bg-brand-surface";
 
 export const inputClass =
-  "min-h-12 w-full min-w-0 rounded-[4px] border border-brand-control bg-brand-surface px-3 py-2.5 font-normal text-brand-ink transition-[border-color,box-shadow,background-color] duration-200 ease-astra hover:border-brand-primary focus:border-brand-primary focus:shadow-[0_0_0_4px_rgb(76_82_179/0.14)]";
+  "min-h-12 w-full min-w-0 rounded-[4px] border border-brand-control bg-brand-surface px-3 py-2.5 font-normal text-brand-ink placeholder:text-brand-ink/45 placeholder:italic transition-[border-color,box-shadow,background-color] duration-200 ease-astra hover:border-brand-primary focus:border-brand-primary focus:shadow-[0_0_0_4px_rgb(76_82_179/0.14)]";
 
 // Acciones que borran, archivan, revocan o desactivan: contorno en tinta (no azul) para separarlas de las acciones
 // normales sin introducir un color ajeno a la paleta. Se acompañan de `ConfirmSubmitButton` y de un texto de

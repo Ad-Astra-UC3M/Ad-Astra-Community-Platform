@@ -36,7 +36,7 @@ export function InstitutionalEmailField({ defaultValue, className = "" }) {
   const [draft, setDraft] = useState(typeof defaultValue === "string" ? defaultValue : "");
   const recognized = uc3mEmail.test(draft.trim());
   return (
-    <div className={`grid min-w-0 gap-1.5 ${className}`}>
+    <div className={`relative grid min-w-0 ${className}`}>
       <label className={labelClass}>
         <FieldName icon={Mail01Icon}>Correo institucional UC3M</FieldName>
         <input
@@ -51,11 +51,11 @@ export function InstitutionalEmailField({ defaultValue, className = "" }) {
           className={inputClass}
         />
       </label>
-      <p aria-live="polite" className="min-h-5 text-sm text-brand-primary">
+      <p aria-live="polite" className="absolute top-0 right-0 text-sm text-brand-primary">
         {recognized && (
           <span className="inline-flex items-center gap-1.5">
             <HugeiconsIcon icon={Tick01Icon} size={14} aria-hidden="true" />
-            Dominio UC3M reconocido
+            Dominio UC3M
           </span>
         )}
       </p>
@@ -114,9 +114,9 @@ export function PasswordField({
 export function AccountCodeField({ label }) {
   const [digits, setDigits] = useState(0);
   return (
-    <div className="grid max-w-48 min-w-0 gap-2">
-      <label className={labelClass}>
-        <FieldName icon={SecurityCheckIcon}>{label}</FieldName>
+    <label className={labelClass}>
+      <FieldName icon={SecurityCheckIcon}>{label}</FieldName>
+      <span className="relative block max-w-56">
         <input
           name="otp"
           type="text"
@@ -126,17 +126,18 @@ export function AccountCodeField({ label }) {
           maxLength={6}
           onChange={(event) => setDigits(event.currentTarget.value.replace(/\D/g, "").slice(0, 6).length)}
           required
-          className={inputClass + " text-center font-sans text-lg tabular-nums"}
+          placeholder="000000"
+          className={inputClass + " pb-4 text-center font-sans text-lg tabular-nums"}
         />
-      </label>
-      <div aria-hidden="true" data-otp-digits={digits} className="grid grid-cols-6 gap-1.5">
-        {Array.from({ length: 6 }, (_, index) => (
-          <span
-            key={index}
-            className={"h-1 rounded-sm transition-colors duration-150 " + (index < digits ? "bg-brand-primary" : "bg-brand-line")}
-          />
-        ))}
-      </div>
-    </div>
+        <span aria-hidden="true" data-otp-digits={digits} className="pointer-events-none absolute inset-x-4 bottom-2 grid grid-cols-6 gap-1.5">
+          {Array.from({ length: 6 }, (_, index) => (
+            <span
+              key={index}
+              className={"h-0.5 rounded-sm transition-colors duration-150 " + (index < digits ? "bg-brand-primary" : "bg-brand-line/60")}
+            />
+          ))}
+        </span>
+      </span>
+    </label>
   );
 }

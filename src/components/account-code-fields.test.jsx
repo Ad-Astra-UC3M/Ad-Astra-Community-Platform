@@ -4,8 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AccountCodeField, InstitutionalEmailField, PasswordField } from "./account-code-fields";
 
 test("InstitutionalEmailField reconoce un correo UC3M sugerido y no avisa con otro dominio", () => {
-  assert.match(renderToStaticMarkup(<InstitutionalEmailField defaultValue="ana@alumnos.uc3m.es" />), /Dominio UC3M reconocido/);
-  assert.doesNotMatch(renderToStaticMarkup(<InstitutionalEmailField defaultValue="ana@gmail.com" />), /Dominio UC3M reconocido/);
+  assert.match(renderToStaticMarkup(<InstitutionalEmailField defaultValue="ana@alumnos.uc3m.es" />), /Dominio UC3M/);
+  assert.doesNotMatch(renderToStaticMarkup(<InstitutionalEmailField defaultValue="ana@gmail.com" />), /Dominio UC3M/);
 });
 
 test("PasswordField oculta la clave por defecto y su botón no usa la palabra «Contraseña»", () => {

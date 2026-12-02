@@ -50,7 +50,7 @@ export default async function PrivacyNoticePage() {
       />
 
       <section className={panelClass}>
-        <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-xl">
+        <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-lg sm:text-xl">
           1. Datos básicos y cuenta UC3M
         </TextSpanWrapper2>
         <p>
@@ -63,16 +63,14 @@ export default async function PrivacyNoticePage() {
           para conservar tu identidad y tu historial de participación.
         </p>
         <p>
-          Opcionalmente puedes subir una foto de perfil (<code>JPEG</code>, <code>PNG</code> o{" "}
-          <code>WebP</code>, máx. 2 MB), que se almacena de forma privada en Neon Object Storage
-          sin enlaces públicos, se muestra únicamente en tu cuenta y al equipo autorizado con permiso{" "}
-          <code>talent_consultation</code> si completas tu perfil de talento, y puedes retirar en
+          Opcionalmente puedes subir una foto de perfil (JPEG, PNG o WebP, máx. 2 MB), que se almacena de forma privada en Neon Object Storage
+          sin enlaces públicos, se muestra únicamente en tu cuenta y al equipo autorizado para consultar perfiles de talento si completas tu perfil de talento, y puedes retirar en
           cualquier momento desde <Link href="/profile">Mi perfil</Link>.
         </p>
       </section>
 
       <section className={panelClass}>
-        <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-xl">
+        <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-lg sm:text-xl">
           2. Perfil de talento voluntario
         </TextSpanWrapper2>
         <p>
@@ -83,18 +81,17 @@ export default async function PrivacyNoticePage() {
         </p>
         <p>
           El perfil de talento no admite subida de documentos (como CV en PDF) ni descarga o
-          inspecciona el contenido de tus enlaces: solo acepta direcciones web seguras (
-          <code>http://</code> o <code>https://</code>) y puedes editarlas o retirarlas en
+          inspecciona el contenido de tus enlaces: solo acepta direcciones web (que empiecen por http o https) y puedes editarlas o retirarlas en
           cualquier momento.
         </p>
       </section>
 
       <section className={panelClass}>
-        <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-xl">
+        <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-lg sm:text-xl">
           3. Decisión de difusión separada
         </TextSpanWrapper2>
         <p>
-          La autorización de difusión profesional (versión <code>talent-diffusion-v1</code>) es
+          La autorización de difusión profesional (versión 1 del texto) es
           independiente del uso del portal y permanece no concedida por defecto. Negarte o retirarla
           no bloquea tu acceso ni borra tu perfil de talento.
         </p>
@@ -105,7 +102,7 @@ export default async function PrivacyNoticePage() {
       </section>
 
       <section className={panelClass}>
-        <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-xl">
+        <TextSpanWrapper2 as="h2" className="border-b border-brand-line pb-2.5 text-lg sm:text-xl">
           4. Solicitud de supresión de cuenta
         </TextSpanWrapper2>
         <p>
