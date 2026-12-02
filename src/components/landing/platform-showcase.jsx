@@ -17,6 +17,7 @@ import { QrCode } from "../animate-ui/icons/hugeicons/qr-code";
 import { Rocket01 } from "../animate-ui/icons/hugeicons/rocket-01";
 import { User } from "../animate-ui/icons/hugeicons/user";
 import { PortalIcon, quietTagClassName, sectionEyebrowClassName } from "../portal-ui";
+import { useCardTilt } from "./use-card-tilt";
 
 const showcaseTabs = [
   {
@@ -189,13 +190,14 @@ function WorkshopsPreview() {
 }
 
 /**
- * Vista previa de la tarjeta QR personal con lectura en puerta simulada. La credencial lleva el logotipo, así que
- * se mantiene plana: el manual de identidad no admite inclinaciones, brillos ni 3D sobre la marca.
+ * Vista previa de la tarjeta QR personal con lectura en puerta simulada. La credencial se inclina como mucho 6° con
+ * el ratón encima o, en móvil, con el giroscopio (`useCardTilt`); sin sombra ni brillo y plana con movimiento reducido.
  * @returns Bloque explicativo junto a la credencial QR de ejemplo.
  */
 function QrPassPreview() {
   const prefersReducedMotion = useReducedMotion();
   const [validated, setValidated] = useState(false);
+  const tilt = useCardTilt();
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
@@ -219,8 +221,14 @@ function QrPassPreview() {
         </div>
       </div>
 
-      <div className="grid justify-items-center">
-        <div className="relative grid w-full max-w-sm overflow-hidden rounded-lg border-2 border-brand-ink bg-brand-ink p-5 text-brand-surface">
+      <div className="grid justify-items-center gap-2">
+        <motion.div
+          ref={tilt.ref}
+          {...tilt.handlers}
+          style={tilt.style}
+          data-card-tilt=""
+          className="relative grid w-full max-w-sm overflow-hidden rounded-lg border-2 border-brand-ink bg-brand-ink p-5 text-brand-surface will-change-transform"
+        >
           <div className="flex items-center justify-between gap-2 border-b border-brand-surface/20 pb-3">
             <span className="inline-flex items-center gap-1.5 font-display text-xs uppercase">
               <span>Comunidad</span>
@@ -272,7 +280,16 @@ function QrPassPreview() {
               )}
             </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
+        {tilt.gyro === "needs-permission" && (
+          <button
+            type="button"
+            onClick={tilt.requestGyro}
+            className="inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-brand-primary underline underline-offset-4"
+          >
+            Inclinar la tarjeta con el móvil
+          </button>
+        )}
       </div>
     </div>
   );
