@@ -349,3 +349,9 @@ La revisión de Sol 6.2 con razonamiento `xhigh` señaló dos ajustes que se inc
 - E2E ajustadas: abrir el alta plegada, aceptar el diálogo de confirmación, validar turnos desde `/admin/attendance` (el panel ya no lista todos) y esperar a que terminen las entradas finitas antes de medir la costura del hero (fallaba 2 de 5 veces por la órbita en movimiento; con la espera, 10 de 10).
 - Comprobaciones finales: `npm test` 118/118, `npm run typecheck`, `npm run build` y Playwright con 2 workers: 31 pasadas y 1 omitida (2,0 min). Recaptura visual de 15 rutas a 1280 y 390 px.
 - Sin cambiar: correo repetido en `/profile`, acceso destacado de «Mi perfil» en Inicio y la longitud de la portada en móvil (unos 10.200 px).
+
+### Inclinación de la tarjeta QR y enlace activo · 2026-12-03
+
+- Jorge pidió recuperar la inclinación 3D de la credencial QR de la portada (retirada en `3567f6f`) y que en móvil use el giroscopio. `673453e` añade `useCardTilt`: máximo 6°, muelle amortiguado sin rebote, vuelta a plano al salir, sin sombra ni brillo ni texto de instrucciones; en móvil lee `deviceorientation` solo mientras la tarjeta está en pantalla, y donde el navegador exige permiso (iOS) aparece el enlace «Inclinar la tarjeta con el móvil». Con movimiento reducido no se mueve. Nota: la credencial incluye el logotipo, que el manual pide no inclinar; se mantiene por decisión de Jorge.
+- `d413566`: el enlace activo de escritorio mostraba dos marcas (subrayado del texto y trazo amarillo). Queda solo el trazo, con interpolación corta; en las acciones de visitante en móvil se conserva el subrayado.
+- Comprobado con Playwright sobre el servidor de desarrollo: inclinación de unos 5° con el ratón y vuelta a plano, giroscopio simulado tras el permiso, sin movimiento con `reducedMotion`, sin errores de hidratación. `npm test` 118/118, typecheck, build y E2E 31 pasadas y 1 omitida.
