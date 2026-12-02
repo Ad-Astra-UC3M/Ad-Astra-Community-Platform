@@ -138,6 +138,8 @@ test("CA-06, CA-10 y CA-11: alta en puerta, confirmación manual, actividad con 
 
   await page.goto("/profile/privacy");
   await page.getByLabel("Motivo (opcional)").fill(`Solicitud E2E ${info.project.name}`);
+  // La acción pide confirmación con el diálogo nativo.
+  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Solicitar supresión de cuenta" }).click();
   await expect(page.getByText("Pendiente de revisión")).toBeVisible();
 

@@ -4,11 +4,11 @@
 
 import { QrCodeIcon, RepeatIcon } from "@hugeicons/core-free-icons";
 import QRCode from "qrcode";
-import { primaryButtonClass } from "../../components/form-styles";
+import { ConfirmSubmitButton } from "../../components/confirm-submit-button";
+import { dangerButtonClass } from "../../components/form-styles";
 import { PageHeading, pageClassName } from "../../components/page-layout";
 import {
   OrbitalMotif,
-  portalBlueprintPanelClassName,
   portalFeedbackClassName,
   portalPanelClassName,
   PortalIcon,
@@ -70,7 +70,7 @@ export default async function CardPage({ searchParams }) {
               />
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-brand-surface px-3 py-0.5 font-sans text-xs font-semibold text-brand-ink print:hidden">
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-brand-line bg-brand-surface px-3 py-0.5 text-sm font-bold text-brand-ink print:hidden">
                 <span aria-hidden="true" className="size-2 rounded-full bg-brand-primary" />
                 Lista para lectura en puerta
               </span>
@@ -84,18 +84,22 @@ export default async function CardPage({ searchParams }) {
           <h2 id="reissue-heading" className="flex items-center gap-2.5 border-b border-brand-line pb-2.5">
             <PortalIcon icon={QrCodeIcon} className="text-brand-primary" size={22} />
             <TextSpanWrapper2 as="span" className="min-w-0">
-              Reemitir tarjeta
+              Opciones de la tarjeta
             </TextSpanWrapper2>
           </h2>
-          <p>Si necesitas una tarjeta nueva, puedes reemitirla desde tu cuenta. El código anterior dejará de ser válido.</p>
-          <form action={reissueMyCard}>
-            <button className={primaryButtonClass} type="submit">
-              <PortalIcon icon={RepeatIcon} size={16} />
-              Reemitir tarjeta QR
-            </button>
-          </form>
-          <div className={portalBlueprintPanelClassName + " mt-1"}>
-            <CardTools token={token} />
+          <CardTools token={token} />
+          <div className="grid gap-3 border-t border-brand-line pt-4">
+            <h3 className="font-serif text-lg font-bold text-brand-ink">¿Has perdido la tarjeta?</h3>
+            <p>Reemítela para generar un código nuevo. El código anterior dejará de ser válido.</p>
+            <form action={reissueMyCard}>
+              <ConfirmSubmitButton
+                className={dangerButtonClass}
+                message="¿Reemitir tu tarjeta QR? El código actual dejará de valer, también si lo tienes impreso."
+              >
+                <PortalIcon icon={RepeatIcon} size={16} />
+                Reemitir tarjeta QR
+              </ConfirmSubmitButton>
+            </form>
           </div>
         </section>
       </div>

@@ -5,7 +5,8 @@
 
 import { Calendar03Icon, Clock01Icon, RepeatIcon, Tick01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
-import { inputClass, primaryButtonClass, secondaryButtonClass } from "../../components/form-styles";
+import { ConfirmSubmitButton } from "../../components/confirm-submit-button";
+import { dangerButtonClass, inputClass, primaryButtonClass, secondaryButtonClass } from "../../components/form-styles";
 import { PageHeading, pageClassName } from "../../components/page-layout";
 import { EmptyState, portalFeedbackClassName, portalPanelClassName, PortalIcon } from "../../components/portal-ui";
 import { ReservationAgendaCard, ReservationHistoryRow } from "../../components/reservation-agenda";
@@ -78,13 +79,13 @@ function ReservationActions({ reservation }) {
       {reservation.canCancel && (
         <form action={cancelActivityReservation}>
           <input type="hidden" name="shiftId" value={reservation.shiftId} />
-          <button
-            className={secondaryButtonClass}
-            type="submit"
-            aria-label={["Cancelar reserva", reservation.activityTitle, reservation.shiftName].join(" · ")}
+          <ConfirmSubmitButton
+            className={dangerButtonClass}
+            ariaLabel={["Cancelar reserva", reservation.activityTitle, reservation.shiftName].join(" · ")}
+            message={`¿Cancelar tu plaza en «${reservation.activityTitle}» (${reservation.shiftName})? La plaza quedará libre para otra persona.`}
           >
             Cancelar reserva
-          </button>
+          </ConfirmSubmitButton>
         </form>
       )}
     </div>

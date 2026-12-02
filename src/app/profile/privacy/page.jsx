@@ -7,7 +7,8 @@ import { DocumentAttachmentIcon, SecurityCheckIcon } from "@hugeicons/core-free-
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { BackLink } from "../../../components/back-link";
-import { inputClass, primaryButtonClass, secondaryButtonClass } from "../../../components/form-styles";
+import { ConfirmSubmitButton } from "../../../components/confirm-submit-button";
+import { dangerButtonClass, inputClass, primaryButtonClass, secondaryButtonClass } from "../../../components/form-styles";
 import { PageHeading, pageClassName } from "../../../components/page-layout";
 import { OrbitalMotif, portalAlertClassName, portalFeedbackClassName, portalPanelClassName } from "../../../components/portal-ui";
 import TextSpanWrapper2 from "../../../institutional/components/ui/TextSpanWrapper2";
@@ -248,9 +249,12 @@ export default async function ProfilePrivacyPage({ searchParams }) {
                 />
               </label>
               <div>
-                <button type="submit" className={secondaryButtonClass}>
+                <ConfirmSubmitButton
+                  className={dangerButtonClass}
+                  message="¿Solicitar la supresión de tu cuenta? El equipo la revisará y te avisará de la resolución."
+                >
                   Solicitar supresión de cuenta
-                </button>
+                </ConfirmSubmitButton>
               </div>
             </form>
           )}
