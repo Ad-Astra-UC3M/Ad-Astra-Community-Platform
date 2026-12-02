@@ -187,11 +187,15 @@ export default function TextSpanWrapper2({
             );
           }
 
-          const WordWrapperClass =
-            group.letters.length >= 12 ? "inline" : "inline-block whitespace-nowrap";
+          // Ninguna palabra se parte por letras («ADM/INISTRATIVO»). Las de 12 letras o más reducen su cuerpo solo
+          // cuando no caben en el ancho de la ventana (0,95 em por glifo es el ancho medio de WILD WORLD).
+          const longWord = group.letters.length >= 12;
+          const wordStyle = longWord
+            ? { fontSize: `min(1em, calc((100vw - 3rem) / ${(group.letters.length * 0.95).toFixed(2)}))` }
+            : undefined;
 
           return (
-            <span key={group.key} className={WordWrapperClass}>
+            <span key={group.key} className="inline-block whitespace-nowrap" style={wordStyle}>
               {group.letters.map(({ segment, staggerIndex: index }) => {
                 const delay = `${index * 0.01}s`;
                 const layerStyle = animateOnLoad
